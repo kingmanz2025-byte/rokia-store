@@ -516,3 +516,7 @@ footer{background:var(--brand-deep);color:#e9d9ce}
 .sliders input[type=range]{flex:1;padding:0;accent-color:var(--brand)}
 .hint{color:var(--muted);font-size:.9rem;margin:6px 0 0}
 .img-tools{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+
+.logo-img{width:54px;height:54px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 4px 10px rgba(92,18,41,.25))}
+.footer-logo{width:64px;height:64px}
+@media(max-width:640px){.logo-img{width:46px;height:46px}}
