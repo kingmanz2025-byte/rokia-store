@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة إدارة المنتجات</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="admin-head">
+    <h1>لوحة إدارة المنتجات</h1>
+    <p style="color:var(--muted);margin:0">ضيف وعدّل وامسح منتجات من موبايلك بسهولة، وشوف شكلها قبل ما تنشرها.</p>
+  </div>
+
+  <div class="note">
+    <b>خد بالك:</b> الحفظ هنا <b>محلي للمعاينة على جهازك بس</b> — يعني التعديلات مش هتظهر للزباين لوحدها.
+    عشان تنشر فعليًا عندك طريقتين: يا تصدّر ملف <b>products.json</b> من تحت وتبدّله بالملف اللي على الموقع،
+    يا تربط الموقع بـ <b>Google Sheet + Apps Script</b> (الخطوات في README) وساعتها تعديل الشيت يظهر على الموقع على طول.
+  </div>
+
+  <div class="toolbar-btns">
+    <button class="mini-btn" id="newProductBtn" type="button">➕ منتج جديد</button>
+    <button class="mini-btn" id="exportBtn" type="button">⬇️ تصدير products.json</button>
+    <button class="mini-btn" id="importBtn" type="button">⬆️ استيراد products.json</button>
+    <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+    <button class="mini-btn" id="resetBtn" type="button">↩️ رجّع منتجات الجروب</button>
+    <a class="mini-btn" href="index.html" style="text-decoration:none;color:inherit">👁️ شوف المتجر</a>
+  </div>
+
+  <div class="admin-grid">
+    <section class="panel">
+      <h2 id="formTitle">إضافة منتج</h2>
+      <form id="productForm" novalidate>
+        <div class="form-grid" style="margin-top:0">
+          <div class="field full">
+            <label for="pName">اسم المنتج *</label>
+            <input id="pName" placeholder="مثال: تيشيرت قطن أوفر سايز">
+          </div>
+          <div class="field">
+            <label for="pCategory">القسم *</label>
+            <input id="pCategory" list="catList" placeholder="بناتي / أولادي / أطفال">
+            <datalist id="catList">
+              <option value="بناتي"></option><option value="أولادي"></option>
+              <option value="أطفال"></option>
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="pStock">المخزون (عدد القطع)</label>
+            <input id="pStock" type="number" min="0" step="1" value="10">
+          </div>
+          <div class="field full">
+            <label for="pMaterial">الخامة (بتساعد في كتابة الشرح)</label>
+            <input id="pMaterial" placeholder="مثال: ميلتون قطن، تريكو عجينة، جينز">
+          </div>
+          <div class="field">
+            <label for="pPrice">السعر (ج.م) *</label>
+            <input id="pPrice" type="number" min="0" step="1" placeholder="299">
+          </div>
+          <div class="field">
+            <label for="pOldPrice">السعر قبل الخصم (اختياري)</label>
+            <input id="pOldPrice" type="number" min="0" step="1" placeholder="سيبه فاضي لو مفيش خصم">
+          </div>
+          <div class="field full">
+            <label for="pImage">رابط صورة المنتج</label>
+            <input id="pImage" dir="ltr" style="text-align:right" placeholder="assets/my-photo.jpg أو رابط صورة https://…">
+          </div>
+
+          <div class="field full img-tools">
+            <label>صورة المنتج من جهازك</label>
+            <div class="toolbar-btns" style="margin:0">
+              <button class="mini-btn" id="uploadImgBtn" type="button">📷 ارفع صورة</button>
+              <input type="file" id="imgFile" accept="image/*" class="hidden">
+              <label class="check-inline"><input type="checkbox" id="squareCrop" checked> قص مربع تلقائي</label>
+            </div>
+            <canvas id="imgCanvas" class="img-canvas hidden"></canvas>
+            <div id="enhanceBox" class="hidden">
+              <div class="toolbar-btns" style="margin:8px 0">
+                <button class="mini-btn" id="autoEnhanceBtn" type="button">✨ تحسين تلقائي</button>
+                <button class="mini-btn" id="resetImgBtn" type="button">↩️ رجوع للأصل</button>
+                <button class="mini-btn" id="useImgBtn" type="button">✅ استخدمها صورة للمنتج</button>
+                <button class="mini-btn" id="downloadImgBtn" type="button">⬇️ نزّل النسخة المحسنة</button>
+              </div>
+              <div class="sliders">
+                <label>الإضاءة <input type="range" id="slBright" min="50" max="150" value="100"></label>
+                <label>التباين <input type="range" id="slContrast" min="50" max="150" value="100"></label>
+                <label>تشبع الألوان <input type="range" id="slSat" min="0" max="200" value="100"></label>
+                <label>الحدة <input type="range" id="slSharp" min="0" max="100" value="0"></label>
+              </div>
+              <p class="hint">ده <b>تحسين فوري</b> للإضاءة والألوان والحدة داخل المتصفح. التعديل الأقوى بالذكاء الاصطناعي (تغيير خلفية، تنضيف الصورة، ستايل إعلاني) بيتم لما تبعت الصورة لعنبة في الشات وهو يرجعهالك جاهزة.</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pSizes">المقاسات (افصل بينها بفاصلة)</label>
+            <input id="pSizes" placeholder="M, L, XL">
+          </div>
+          <div class="field">
+            <label for="pColors">الألوان (افصل بينها بفاصلة)</label>
+            <input id="pColors" placeholder="أسود, أبيض, كحلي">
+          </div>
+          <div class="field full">
+            <label for="pDesc">وصف المنتج</label>
+            <div class="toolbar-btns" style="margin:0 0 8px">
+              <select id="descTone" style="width:auto">
+                <option value="fun">نبرة جذابة</option>
+                <option value="short">نبرة مختصرة</option>
+                <option value="fancy">نبرة فخمة</option>
+              </select>
+              <button class="mini-btn" id="genDescBtn" type="button">🤖 اكتب الشرح بالذكاء الاصطناعي</button>
+            </div>
+            <textarea id="pDesc" rows="3" placeholder="الخامة، المقاس مظبوط ولا واسع، أي تفاصيل تهم الزبون"></textarea>
+          </div>
+          <div class="field full check-row">
+            <input type="checkbox" id="pAvailable" checked>
+            <span>المنتج متاح للبيع</span>
+          </div>
+        </div>
+        <button class="primary" type="submit" id="saveBtn">احفظ المنتج (معاينة محلية)</button>
+        <button class="secondary hidden" type="button" id="cancelEditBtn">إلغاء التعديل</button>
+      </form>
+
+      <h2 style="margin-top:26px">معاينة شكل المنتج</h2>
+      <div class="preview-card" id="previewCard"></div>
+    </section>
+
+    <section class="panel">
+      <h2>المنتجات الحالية (<span id="countVal">0</span>)</h2>
+      <div class="admin-list" id="adminList"></div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

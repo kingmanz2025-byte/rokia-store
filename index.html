@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rokia Store — لبس أطفالي</title>
+<meta name="description" content="Rokia Store — لبس أطفالي أونلاين — اختار، اطلب، وادفع عند الاستلام.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap header-in">
+    <div class="logo" id="storeLogo">Rokia <span>Store</span></div>
+    <div class="spacer"></div>
+    <button class="cart-btn" id="openCartBtn" type="button">سلة الشراء
+      <span class="cart-count hidden" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1 id="heroTitle">Rokia Store</h1>
+    <p id="heroTagline">هدوم تعجبك، توصلك لحد باب البيت — والدفع عند الاستلام</p>
+    <div class="badges">
+      <span>الدفع عند الاستلام</span>
+      <span>هنكلمك نأكد الطلب</span>
+      <span>شحن لكل المحافظات</span>
+    </div>
+    <div class="preview-banner hidden" id="previewBanner">
+      أنت شايف <b>معاينة محلية</b> من تعديلات لوحة الإدارة على الجهاز ده بس — دي مش النسخة المنشورة للزباين.
+      <button type="button" id="clearPreviewBtn">ارجع للمنتجات الأصلية</button>
+    </div>
+  </section>
+
+  <section class="toolbar" aria-label="البحث والفلاتر">
+    <div class="search-row">
+      <input class="search" id="searchInput" type="search" placeholder="دوّر على منتج… مثال: تيشيرت">
+      <select id="sortSelect" aria-label="ترتيب المنتجات">
+        <option value="default">الترتيب: الافتراضي</option>
+        <option value="price-asc">السعر: من الأقل</option>
+        <option value="price-desc">السعر: من الأعلى</option>
+        <option value="discount">أكبر خصم</option>
+      </select>
+    </div>
+    <div class="chips" id="categoryChips"></div>
+  </section>
+
+  <section class="grid" id="productGrid" aria-live="polite"></section>
+</main>
+
+<section class="how">
+  <div class="wrap">
+    <h2>تطلب إزاي؟</h2>
+    <div class="steps">
+      <div class="step"><b>١</b><p>اختار المنتج والمقاس واللون، وحطه في سلة الشراء.</p></div>
+      <div class="step"><b>٢</b><p>اكتب اسمك ورقم موبايلك وعنوانك، وابعت الطلب.</p></div>
+      <div class="step"><b>٣</b><p>هنكلمك نأكد الطلب، وتدفع كاش لما يوصلك.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><span id="footerStore">Rokia Store</span> — الدفع عند الاستلام</div>
+</footer>
+
+<!-- تفاصيل المنتج -->
+<div class="overlay" id="overlay"></div>
+
+<section class="sheet" id="productSheet" aria-hidden="true" role="dialog" aria-label="تفاصيل المنتج">
+  <div class="sheet-head">
+    <h2 id="detailName"></h2>
+    <button class="close-x" type="button" data-close aria-label="اقفل">✕</button>
+  </div>
+  <img class="detail-img" id="detailImg" alt="">
+  <div class="price-row">
+    <span class="price" id="detailPrice"></span>
+    <span class="old-price hidden" id="detailOldPrice"></span>
+  </div>
+  <p class="desc" id="detailDesc"></p>
+  <p class="stock-note" id="detailStock"></p>
+
+  <div id="sizeBlock">
+    <div class="opt-label">المقاس</div>
+    <div class="opts" id="sizeOpts"></div>
+  </div>
+  <div id="colorBlock">
+    <div class="opt-label">اللون</div>
+    <div class="opts" id="colorOpts"></div>
+  </div>
+
+  <div class="opt-label">الكمية</div>
+  <div class="qty">
+    <button type="button" id="qtyPlus" aria-label="زوّد">+</button>
+    <b id="qtyVal">1</b>
+    <button type="button" id="qtyMinus" aria-label="قلّل">−</button>
+  </div>
+
+  <button class="primary" id="addToCartBtn" type="button">حط في السلة</button>
+</section>
+
+<!-- السلة وإتمام الطلب -->
+<section class="sheet drawer" id="cartSheet" aria-hidden="true" role="dialog" aria-label="سلة الشراء وإتمام الطلب">
+  <div class="sheet-head">
+    <h2>سلة الشراء</h2>
+    <button class="close-x" type="button" data-close aria-label="اقفل">✕</button>
+  </div>
+
+  <div id="cartEmpty" class="empty hidden">
+    السلة فاضية لسه.<br>اختار منتج وحطه في السلة الأول.
+  </div>
+
+  <div id="cartContent">
+    <div id="cartItems"></div>
+
+    <div class="totals">
+      <div class="line"><span>المجموع</span><span id="subtotalVal">0</span></div>
+      <div class="line"><span>الشحن</span><span id="shippingVal">—</span></div>
+      <div class="grand"><span>الإجمالي عند الاستلام</span><span id="totalVal">0</span></div>
+    </div>
+
+    <form id="checkoutForm" novalidate>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="fName">الاسم بالكامل *</label>
+          <input id="fName" autocomplete="name" placeholder="مثال: أحمد محمد">
+          <div class="err">اكتب اسمك من فضلك</div>
+        </div>
+        <div class="field full">
+          <label for="fPhone">رقم الموبايل (واتساب) *</label>
+          <input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" style="text-align:right">
+          <div class="err">اكتب رقم موبايل مصري صح: 11 رقم بيبدأ بـ 010 أو 011 أو 012 أو 015</div>
+        </div>
+        <div class="field">
+          <label for="fGov">المحافظة *</label>
+          <select id="fGov"><option value="">اختار المحافظة</option></select>
+          <div class="err">اختار المحافظة</div>
+        </div>
+        <div class="field">
+          <label for="fCity">المدينة / الحي *</label>
+          <input id="fCity" placeholder="مثال: فيصل">
+          <div class="err">اكتب المدينة أو الحي</div>
+        </div>
+        <div class="field full">
+          <label for="fAddress">العنوان بالتفصيل *</label>
+          <textarea id="fAddress" rows="2" placeholder="الشارع، رقم العمارة، الدور، علامة مميزة"></textarea>
+          <div class="err">اكتب العنوان بالتفصيل عشان المندوب يوصلك</div>
+        </div>
+        <div class="field full">
+          <label for="fNotes">ملاحظات (اختياري)</label>
+          <textarea id="fNotes" rows="2" placeholder="أي حاجة عاوز تقولها لنا عن الطلب"></textarea>
+        </div>
+      </div>
+
+      <div class="cod-note" style="margin-top:16px">
+        الدفع <b>كاش عند الاستلام</b> — هنكلمك على رقمك نأكد الطلب والمقاس قبل الشحن.
+      </div>
+
+      <button class="primary" id="submitOrderBtn" type="submit">ابعت الطلب</button>
+      <button class="secondary hidden" id="whatsappOrderBtn" type="button">أو ابعت الطلب واتساب</button>
+    </form>
+  </div>
+
+  <div id="orderSuccess" class="success hidden">
+    <div class="big">✅</div>
+    <h3 id="successTitle">وصلنا طلبك!</h3>
+    <p id="successText"></p>
+    <div class="test-note hidden" id="testNote"></div>
+    <button class="primary" type="button" data-close>كمّل تسوق</button>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

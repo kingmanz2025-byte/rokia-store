@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+<rect width="800" height="1000" fill="#fdf1e7"/>
+<circle cx="400" cy="410" r="200" fill="#fbe3cf"/>
+<path d="M300 300 L400 245 L500 300 L575 395 L500 435 L500 710 L300 710 L300 435 L225 395 Z" fill="none" stroke="#c75b39" stroke-width="14" stroke-linejoin="round"/>
+<text x="400" y="815" text-anchor="middle" font-family="sans-serif" font-size="56" font-weight="bold" fill="#a34a2c">Rokia Store</text>
+<text x="400" y="880" text-anchor="middle" font-family="sans-serif" font-size="34" fill="#a34a2c" opacity="0.75">صورة مؤقتة — تتبدل بصورة المنتج</text>
+</svg>

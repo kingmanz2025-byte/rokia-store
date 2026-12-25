@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+<rect width="800" height="1000" fill="#eeeeee"/>
+<circle cx="400" cy="420" r="190" fill="none" stroke="#666666" stroke-width="10" opacity="0.35"/>
+<path d="M300 300 L400 250 L500 300 L570 390 L500 430 L500 700 L300 700 L300 430 L230 390 Z" fill="none" stroke="#666666" stroke-width="14" stroke-linejoin="round"/>
+<text x="400" y="810" text-anchor="middle" font-family="sans-serif" font-size="54" font-weight="bold" fill="#666666">صورة المنتج</text>
+<text x="400" y="875" text-anchor="middle" font-family="sans-serif" font-size="34" fill="#666666" opacity="0.75">صورة مثال — تتبدل بصورة حقيقية</text>
+</svg>
