@@ -1185,20 +1185,26 @@
   "category": "أطفال",
   "price": 430,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:3469b90bc050",
   "sizes": [
    "6",
    "8",
    "10",
    "12"
   ],
-  "colors": [],
+  "colors": [
+   "أسود",
+   "أبيض"
+  ],
   "stock": null,
   "available": true,
-  "description": "سوت قطيفة زراير من تشكيلة أطفال في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: شانيليا بسكوتة. المقاسات المتاحة: 6، 8، 10، 12. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "طقم بناتي: بلوزة سوداء بكرانيش وتطريز دبدوب بقلب أحمر، وجيبة كاروهات أسود وأبيض بأزرار. مقاسات 2 و4 و6 و8.",
   "material": "شانيليا بسكوتة",
   "wholesale": false,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831111821483607/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831111821483607/",
+  "images": [
+   "img:3469b90bc050"
+  ]
  },
  {
   "id": "rokia-c-1529",
@@ -1229,20 +1235,27 @@
   "category": "أطفال",
   "price": 550,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:1680d29c5a5c",
   "sizes": [
    "12",
    "14",
    "16",
    "18"
   ],
-  "colors": [],
+  "colors": [
+   "زيتي",
+   "عنابي",
+   "أبيض"
+  ],
   "stock": null,
   "available": true,
-  "description": "طقم قطيفة من تشكيلة أطفال في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: قطيفة هايدي وشين. المقاسات المتاحة: 12، 14، 16، 18. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "ترنج قطيفة زيتي غامق: جاكيت بسوستة وكابيشو بخطوط عنابي وأبيض، وبنطلون واسع مريح.",
   "material": "قطيفة هايدي وشين",
   "wholesale": false,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831110731483716/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831110731483716/",
+  "images": [
+   "img:1680d29c5a5c"
+  ]
  },
  {
   "id": "rokia-fr-1532",
@@ -1251,20 +1264,26 @@
   "category": "أولادي",
   "price": 650,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:abb120de6ec5",
   "sizes": [
    "8",
    "10",
    "12",
    "14"
   ],
-  "colors": [],
+  "colors": [
+   "أخضر",
+   "جينز"
+  ],
   "stock": null,
   "available": true,
-  "description": "موديل أولادي شرايط من تشكيلة أولادي في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: جينز وميلتون قطن. المقاسات المتاحة: 8، 10، 12، 14. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "ترنج أخضر فاتح: جاكيت بسوستة نصه العلوي جينز بجيوب، وبنطلون بجيب جانبي وخطوط بيضاء.",
   "material": "جينز وميلتون قطن",
   "wholesale": false,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831110064817116/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831110064817116/",
+  "images": [
+   "img:abb120de6ec5"
+  ]
  },
  {
   "id": "rokia-139",
@@ -1273,7 +1292,7 @@
   "category": "بناتي",
   "price": 700,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:0538ac7c92ac",
   "sizes": [
    "4",
    "6",
@@ -1282,16 +1301,17 @@
   ],
   "colors": [
    "أسود",
-   "نبيتي",
-   "كاشمير",
-   "بني"
+   "كريمي"
   ],
   "stock": null,
   "available": true,
-  "description": "طقم بناتي سويدي من تشكيلة بناتي في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: بلوزة وبنطلون سويدي. المقاسات المتاحة: 4، 6، 8، 10. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "طقم بناتي سواريه: بلوزة ساتان كريمي بفيونكة كبيرة وتطريز فضي، وبنطلون قطيفة أسود واسع. مقاسات 4 و6 و8 و10.",
   "material": "بلوزة وبنطلون سويدي",
   "wholesale": false,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831031064825016/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831031064825016/",
+  "images": [
+   "img:0538ac7c92ac"
+  ]
  },
  {
   "id": "rokia-c-1530",
@@ -1300,20 +1320,26 @@
   "category": "بناتي",
   "price": 350,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:4da6ebc24c76",
   "sizes": [
    "2",
    "4",
    "6",
    "8"
   ],
-  "colors": [],
+  "colors": [
+   "بيج",
+   "زيتي"
+  ],
   "stock": null,
   "available": true,
-  "description": "طقم بناتي شمواه من تشكيلة بناتي في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: بلوزة نوتيلا وشورت سويد شمواه. المقاسات المتاحة: 2، 4، 6، 8. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "طقم بناتي: بلوزة بيج مضلعة بأكمام واسعة وأزرار جانبية، وشورت زيتي. مقاسات 2 و4 و6 و8.",
   "material": "بلوزة نوتيلا وشورت سويد شمواه",
   "wholesale": false,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1830949874833135/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1830949874833135/",
+  "images": [
+   "img:4da6ebc24c76"
+  ]
  },
  {
   "id": "rokia-1043-k",
@@ -1322,20 +1348,26 @@
   "category": "أطفال",
   "price": 750,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:64a0d0cb26a7",
   "sizes": [
    "10",
    "12",
    "14",
    "16"
   ],
-  "colors": [],
+  "colors": [
+   "عنابي",
+   "رمادي"
+  ],
   "stock": null,
   "available": true,
-  "description": "طقم أعياد قطعتين من تشكيلة أطفال في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: تيشيرت ميلتون قطن إسفنجي وبنطلون جينز وايد ليج. المقاسات المتاحة: 10، 12، 14، 16. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "طقم بناتي محير: سويت شيرت عنابي برسمة أرنب وورد وتفاصيل كاروهات، وبنطلون جينز رمادي واسع جدًا. مقاسات 10 و12 و14 و16.",
   "material": "تيشيرت ميلتون قطن إسفنجي وبنطلون جينز وايد ليج",
   "wholesale": false,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1830926421502147/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1830926421502147/",
+  "images": [
+   "img:64a0d0cb26a7"
+  ]
  },
  {
   "id": "rokia-jp-1032",
