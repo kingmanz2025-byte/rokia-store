@@ -10,7 +10,7 @@
   var state = {
     products: [], category: "الكل", search: "", sort: "default",
     cart: loadJSON("clothing_cart", []),
-    current: null, selSize: "", selColor: "", qty: 1
+    current: null, selSize: "", selColor: "", qty: 1, galleryImages: [], galleryIndex: 0
   };
 
   function $(id) { return document.getElementById(id); }
@@ -41,12 +41,7 @@
     var name = CFG.storeName || "متجر الملابس";
     document.title = name;
     $("heroTitle").textContent = name;
-    $("footerStore").textContent = name;
     if (CFG.storeTagline) $("heroTagline").textContent = CFG.storeTagline;
-    var parts = name.split(" ");
-    $("storeLogo").innerHTML = parts.length > 1
-      ? esc(parts.slice(0, -1).join(" ")) + " <span>" + esc(parts[parts.length - 1]) + "</span>"
-      : esc(name);
   }
 
   function loadProducts() {
@@ -115,6 +110,7 @@
       '<div class="thumb" data-open="' + esc(p.id) + '">' +
         '<img src="' + esc(p.image || "assets/placeholder.svg") + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.src=\'assets/placeholder.svg\'">' +
         (pct ? '<span class="discount">خصم ' + pct + "٪</span>" : "") +
+        (productImages(p).length > 1 ? '<span class="photo-count">' + productImages(p).length + ' صور</span>' : "") +
         (avail ? "" : '<span class="soldout">خلص من المخزون</span>') +
       "</div>" +
       '<div class="body">' +
@@ -171,6 +167,67 @@
     });
   }
 
+
+  function productImages(p) {
+    var imgs = (p && Array.isArray(p.images)) ? p.images.filter(Boolean) : [];
+    if (!imgs.length && p && p.image) imgs = [p.image];
+    return imgs.length ? imgs : ["assets/placeholder.svg"];
+  }
+  function renderGallery() {
+    var imgs = state.galleryImages, i = state.galleryIndex, p = state.current;
+    var img = $("detailImg");
+    img.src = imgs[i]; img.alt = (p ? p.name : "") + " — صورة " + (i + 1) + " من " + imgs.length;
+    img.onerror = function () { img.src = "assets/placeholder.svg"; };
+    $("galleryCounter").textContent = (i + 1) + " / " + imgs.length;
+    var multi = imgs.length > 1;
+    $("galleryPrev").classList.toggle("hidden", !multi);
+    $("galleryNext").classList.toggle("hidden", !multi);
+    $("galleryCounter").classList.toggle("hidden", !multi);
+    $("galleryThumbs").innerHTML = multi ? imgs.map(function (src, idx) {
+      return '<button type="button" class="gallery-thumb' + (idx === i ? " active" : "") +
+        '" data-thumb="' + idx + '" aria-label="عرض الصورة ' + (idx + 1) + '">' +
+        '<img src="' + esc(src) + '" alt="" loading="lazy"></button>';
+    }).join("") : "";
+    Array.prototype.forEach.call($("galleryThumbs").children, function (b) {
+      b.addEventListener("click", function () { setGallery(Number(b.dataset.thumb)); });
+    });
+    if (!$("lightbox").classList.contains("hidden")) renderLightbox();
+  }
+  function setGallery(i) {
+    var n = state.galleryImages.length; if (!n) return;
+    state.galleryIndex = ((i % n) + n) % n; renderGallery();
+  }
+  function renderLightbox() {
+    var imgs = state.galleryImages, i = state.galleryIndex;
+    $("lightboxImg").src = imgs[i];
+    $("lightboxImg").alt = (state.current ? state.current.name : "") + " — صورة " + (i + 1) + " من " + imgs.length;
+    $("lightboxCounter").textContent = (i + 1) + " / " + imgs.length;
+    var multi = imgs.length > 1;
+    $("lightboxPrev").classList.toggle("hidden", !multi);
+    $("lightboxNext").classList.toggle("hidden", !multi);
+    $("lightboxCounter").classList.toggle("hidden", !multi);
+  }
+  function openLightbox() {
+    if (!state.galleryImages.length) return;
+    $("lightbox").classList.remove("hidden"); renderLightbox();
+    document.body.style.overflow = "hidden";
+  }
+  function closeLightbox() {
+    $("lightbox").classList.add("hidden");
+    if (!$("productSheet").classList.contains("open") && !$("cartSheet").classList.contains("open"))
+      document.body.style.overflow = "";
+  }
+  function addSwipe(el, onPrev, onNext) {
+    var startX = null;
+    el.addEventListener("touchstart", function (e) { startX = e.changedTouches[0].clientX; }, { passive: true });
+    el.addEventListener("touchend", function (e) {
+      if (startX == null) return;
+      var dx = e.changedTouches[0].clientX - startX; startX = null;
+      if (Math.abs(dx) < 42) return;
+      if (dx > 0) onPrev(); else onNext();
+    }, { passive: true });
+  }
+
   function openProduct(id) {
     var p = state.products.filter(function (x) { return String(x.id) === String(id); })[0];
     if (!p) return;
@@ -178,9 +235,9 @@
     state.selSize = (p.sizes && p.sizes[0]) || "";
     state.selColor = (p.colors && p.colors[0]) || "";
     $("detailName").textContent = p.name;
-    var img = $("detailImg");
-    img.src = p.image || "assets/placeholder.svg"; img.alt = p.name;
-    img.onerror = function () { img.src = "assets/placeholder.svg"; };
+    state.galleryImages = productImages(p); state.galleryIndex = 0;
+    renderGallery();
+    $("productSheet").scrollTop = 0;
     $("detailPrice").textContent = money(p.price);
     var old = $("detailOldPrice");
     if (discountPct(p)) { old.textContent = money(p.oldPrice); old.classList.remove("hidden"); }
@@ -406,7 +463,12 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function (b) {
       b.addEventListener("click", closeSheets);
     });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheets(); });
+    document.addEventListener("keydown", function (e) {
+      var lbOpen = !$("lightbox").classList.contains("hidden");
+      if (e.key === "Escape") { if (lbOpen) closeLightbox(); else closeSheets(); }
+      else if (lbOpen && e.key === "ArrowLeft") setGallery(state.galleryIndex + 1);
+      else if (lbOpen && e.key === "ArrowRight") setGallery(state.galleryIndex - 1);
+    });
     $("qtyPlus").addEventListener("click", function () {
       var max = state.current && state.current.stock ? Number(state.current.stock) : 99;
       if (state.qty < max) state.qty++;
@@ -417,6 +479,17 @@
       $("qtyVal").textContent = state.qty;
     });
     $("addToCartBtn").addEventListener("click", addToCart);
+    $("galleryPrev").addEventListener("click", function () { setGallery(state.galleryIndex - 1); });
+    $("galleryNext").addEventListener("click", function () { setGallery(state.galleryIndex + 1); });
+    $("detailImg").addEventListener("click", openLightbox);
+    $("lightboxClose").addEventListener("click", closeLightbox);
+    $("lightboxPrev").addEventListener("click", function () { setGallery(state.galleryIndex - 1); });
+    $("lightboxNext").addEventListener("click", function () { setGallery(state.galleryIndex + 1); });
+    $("lightbox").addEventListener("click", function (e) { if (e.target === $("lightbox")) closeLightbox(); });
+    addSwipe($("detailGallery"), function () { setGallery(state.galleryIndex - 1); },
+             function () { setGallery(state.galleryIndex + 1); });
+    addSwipe($("lightbox"), function () { setGallery(state.galleryIndex - 1); },
+             function () { setGallery(state.galleryIndex + 1); });
     $("checkoutForm").addEventListener("submit", submitOrder);
     $("whatsappOrderBtn").addEventListener("click", function () {
       if (!state.cart.length) { toast("السلة فاضية"); return; }
