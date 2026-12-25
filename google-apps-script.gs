@@ -3,7 +3,10 @@
  * ---------------------------------
  * - شيت «المنتجات»: الموقع بيقرا منه المنتجات (GET ?action=products)
  * - شيت «الطلبات»: كل طلب جديد بييجي من الموقع بيتسجل فيه سطر (POST)
- *   وبيرجع للزبون رقم طلب.
+ *   وبيرجع للزبون كود طلب.
+ * - تتبع الطلب: GET ?action=track&code=...&phone=... بيرجع حالة الطلب
+ *   من عمود «الحالة» — غيّر الحالة في الشيت (تأكيد/شحن/توصيل/ملغي)
+ *   وهتظهر للزبونة في قسم «تتبع طلبك» على أي جهاز.
  *
  * طريقة التركيب موجودة خطوة بخطوة في ملف README.
  * ملحوظة أمان: رابط الـ Web App بيكون عام (أي حد معاه الرابط يقدر يبعت طلب)،
@@ -23,7 +26,7 @@ var PRODUCT_HEADERS = ["id", "name", "category", "price", "oldPrice", "image",
                        "sizes", "colors", "stock", "available", "description"];
 var ORDER_HEADERS = ["رقم الطلب", "التاريخ", "الاسم", "الموبايل", "المحافظة",
                      "المدينة/الحي", "العنوان", "ملاحظات", "المنتجات",
-                     "المجموع", "الشحن", "الإجمالي", "الدفع", "الحالة"];
+                     "المجموع", "الكوبون", "الخصم", "الشحن", "الإجمالي", "الدفع", "الحالة"];
 
 /** شغّل الدالة دي مرة واحدة من محرر Apps Script عشان تنشئ الشيتين بالعناوين. */
 function setupSheets() {
@@ -47,6 +50,9 @@ function doGet(e) {
   var action = e && e.parameter ? e.parameter.action : "";
   if (action === "products") {
     return jsonOut({ ok: true, products: readProducts() });
+  }
+  if (action === "track") {
+    return jsonOut(trackOrder(e.parameter.code, e.parameter.phone));
   }
   return jsonOut({ ok: true, message: CONFIG.STORE_NAME + " — الخدمة شغالة" });
 }
@@ -80,6 +86,8 @@ function doPost(e) {
       order.customer.notes || "",
       itemsText,
       Number(order.subtotal || 0),
+      order.coupon ? String(order.coupon.code || "") : "",
+      Number(order.discount || 0),
       Number(order.shipping || 0),
       Number(order.total || 0),
       order.payment || "الدفع عند الاستلام",
@@ -103,6 +111,42 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** تتبع طلب بالكود + رقم الموبايل — الحالة بتتقرا من عمود «الحالة» في الشيت. */
+function trackOrder(code, phone) {
+  code = String(code || "").trim().toUpperCase();
+  phone = String(phone || "").replace(/[^\d]/g, "");
+  if (!code || !phone) return { ok: false, error: "الكود أو الرقم ناقص" };
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG.ORDERS_SHEET);
+  if (!sheet || sheet.getLastRow() < 2) return { ok: false, error: "الطلب مش موجود" };
+  var values = sheet.getDataRange().getValues();
+  var headers = values[0].map(function (h) { return String(h).trim(); });
+  var col = function (name) { return headers.indexOf(name); };
+  for (var r = 1; r < values.length; r++) {
+    var rowCode = String(values[r][col("رقم الطلب")] || "").trim().toUpperCase();
+    var rowPhone = String(values[r][col("الموبايل")] || "").replace(/[^\d]/g, "");
+    if (rowCode === code && rowPhone === phone) {
+      var statusText = String(values[r][col("الحالة")] || "");
+      return { ok: true, order: {
+        code: rowCode,
+        status: mapStatus(statusText),
+        statusText: statusText,
+        total: Number(values[r][col("الإجمالي")] || 0)
+      } };
+    }
+  }
+  return { ok: false, error: "الطلب مش موجود" };
+}
+
+/** تحويل نص الحالة في الشيت لمفتاح الحالة اللي الموقع بيفهمه. */
+function mapStatus(text) {
+  text = String(text || "");
+  if (text.indexOf("ملغي") !== -1 || text.indexOf("إلغاء") !== -1) return "cancelled";
+  if (text.indexOf("توصيل") !== -1 || text.indexOf("اتسلم") !== -1) return "delivered";
+  if (text.indexOf("شحن") !== -1) return "shipped";
+  if (text.indexOf("تأكيد") !== -1 && text.indexOf("محتاج") === -1) return "confirmed";
+  return "received";
 }
 
 function readProducts() {

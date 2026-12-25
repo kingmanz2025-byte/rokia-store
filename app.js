@@ -10,6 +10,9 @@
   var state = {
     products: [], category: "الكل", search: "", sort: "default",
     cart: loadJSON("clothing_cart", []),
+    favorites: loadJSON("clothing_favorites", []),
+    recent: loadJSON("clothing_recent", []),
+    couponCode: loadJSON("clothing_coupon", ""),
     current: null, selSize: "", selColor: "", qty: 1, galleryImages: [], galleryIndex: 0
   };
 
@@ -36,6 +39,76 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
   }
 
+  /* ---------- المفضلة وشوفتيه مؤخرًا ---------- */
+  var HEART_SVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+  function isFav(id) { return state.favorites.indexOf(String(id)) !== -1; }
+  function favBtnHTML(p, cls) {
+    var on = isFav(p.id);
+    return '<button type="button" class="fav-btn' + (cls ? " " + cls : "") + (on ? " on" : "") +
+      '" data-fav="' + esc(p.id) + '" aria-pressed="' + on + '" aria-label="' +
+      (on ? "شيلي من المفضلة" : "أضيفي للمفضلة") + '">' + HEART_SVG + "</button>";
+  }
+  function syncFavUI() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-fav]"), function (b) {
+      var on = isFav(b.dataset.fav);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on);
+      b.setAttribute("aria-label", on ? "شيلي من المفضلة" : "أضيفي للمفضلة");
+    });
+    if (state.current) {
+      var on = isFav(state.current.id), btn = $("detailFavBtn");
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on);
+      $("detailFavText").textContent = on ? "في المفضلة" : "أضيفي للمفضلة";
+    }
+  }
+  function toggleFav(id) {
+    id = String(id);
+    var i = state.favorites.indexOf(id);
+    if (i === -1) { state.favorites.push(id); toast("اتضاف للمفضلة"); }
+    else { state.favorites.splice(i, 1); toast("اتشال من المفضلة"); }
+    saveJSON("clothing_favorites", state.favorites);
+    renderChips(); syncFavUI();
+    if (state.category === "__fav") renderGrid();
+    renderRecent();
+  }
+  function bindCards(container) {
+    Array.prototype.forEach.call(container.querySelectorAll("[data-open]"), function (el) {
+      el.addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest("[data-fav]")) return;
+        openProduct(el.dataset.open);
+      });
+    });
+    Array.prototype.forEach.call(container.querySelectorAll("[data-fav]"), function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation(); toggleFav(b.dataset.fav);
+      });
+    });
+  }
+  function recordRecent(id) {
+    id = String(id);
+    state.recent = [id].concat(state.recent.filter(function (x) { return x !== id; })).slice(0, 8);
+    saveJSON("clothing_recent", state.recent);
+    renderRecent();
+  }
+  function renderRecent() {
+    var box = $("recentSection"), row = $("recentRow");
+    if (!box || !row) return;
+    var items = state.recent.map(function (id) {
+      return state.products.filter(function (x) { return String(x.id) === String(id); })[0];
+    }).filter(Boolean).slice(0, 8);
+    box.classList.toggle("hidden", !items.length);
+    row.innerHTML = items.map(function (p) {
+      return '<article class="recent-card">' + favBtnHTML(p, "fav-sm") +
+        '<div class="recent-thumb" data-open="' + esc(p.id) + '">' +
+        '<img src="' + esc(p.image || "assets/placeholder.svg") + '" alt="' + esc(p.name) +
+        '" loading="lazy" onerror="this.src=\'assets/placeholder.svg\'"></div>' +
+        '<h3 data-open="' + esc(p.id) + '">' + esc(p.name) + "</h3>" +
+        '<span class="recent-price">' + money(p.price) + "</span></article>";
+    }).join("");
+    bindCards(row);
+  }
+
   /* ---------- تحميل المنتجات ---------- */
   function initStoreName() {
     var name = CFG.storeName || "متجر الملابس";
@@ -56,7 +129,7 @@
     // غير كده بنقرا products.json. لو الاتنين فشلوا بنعرض رسالة واضحة.
     var sheetUrl = CFG.appsScriptUrl ? CFG.appsScriptUrl + "?action=products" : null;
     var tryJson = function () {
-      return fetch("products.json?v=17", { cache: "no-store" }).then(function (r) {
+      return fetch("products.json?v=18", { cache: "no-store" }).then(function (r) {
         if (!r.ok) throw new Error("products.json");
         return r.json();
       });
@@ -71,7 +144,7 @@
       // الصور الحقيقية محفوظة في ملفين منفصلين عشان حجم products.json
       var needImages = state.products.some(function (p) { return String(p.image || "").indexOf("img:") === 0; });
       if (!needImages) { renderAll(); return; }
-      Promise.all(["images1.json?v=17", "images2.json?v=17"].map(function (u) {
+      Promise.all(["images1.json?v=18", "images2.json?v=18"].map(function (u) {
         return fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
       })).then(function (parts) {
         var map = Object.assign({}, parts[0], parts[1]);
@@ -98,7 +171,10 @@
     $("categoryChips").innerHTML = cats.map(function (c) {
       return '<button type="button" class="chip' + (c === state.category ? " active" : "") +
         '" data-cat="' + esc(c) + '">' + esc(c) + "</button>";
-    }).join("");
+    }).join("") +
+      '<button type="button" class="chip chip-fav' + (state.category === "__fav" ? " active" : "") +
+      '" data-cat="__fav">' + HEART_SVG + "<span>المفضلة</span>" +
+      '<span class="chip-count">' + state.favorites.length + "</span></button>";
     Array.prototype.forEach.call($("categoryChips").children, function (btn) {
       btn.addEventListener("click", function () { state.category = btn.dataset.cat; renderAll(); });
     });
@@ -106,7 +182,8 @@
 
   function visibleProducts() {
     var list = state.products.filter(function (p) {
-      var inCat = state.category === "الكل" || p.category === state.category;
+      var inCat = state.category === "الكل" || p.category === state.category ||
+        (state.category === "__fav" && isFav(p.id));
       var q = state.search.trim();
       var inSearch = !q || (p.name + " " + (p.category || "") + " " + (p.description || "")).indexOf(q) !== -1;
       return inCat && inSearch;
@@ -125,6 +202,7 @@
         (pct ? '<span class="discount">خصم ' + pct + "٪</span>" : "") +
         (productImages(p).length > 1 ? '<span class="photo-count">' + productImages(p).length + ' صور</span>' : "") +
         (avail ? "" : '<span class="soldout">خلص من المخزون</span>') +
+        favBtnHTML(p) +
       "</div>" +
       '<div class="body">' +
         '<span class="cat">' + esc(p.category || "") + "</span>" +
@@ -142,10 +220,10 @@
     var list = visibleProducts();
     $("productGrid").innerHTML = list.length
       ? list.map(cardHTML).join("")
-      : '<div class="empty">لا توجد منتجات مطابقة لبحثك حاليًا.<br>جرّبي كلمة أخرى أو تصفحي قسمًا مختلفًا.</div>';
-    Array.prototype.forEach.call(document.querySelectorAll("[data-open]"), function (el) {
-      el.addEventListener("click", function () { openProduct(el.dataset.open); });
-    });
+      : (state.category === "__fav" && !state.search.trim()
+          ? '<div class="empty">لسه مفيش منتجات في المفضلة.<br>دوسي على القلب اللي على أي منتج يعجبك وهيتحفظ هنا.</div>'
+          : '<div class="empty">لا توجد منتجات مطابقة لبحثك حاليًا.<br>جرّبي كلمة أخرى أو تصفحي قسمًا مختلفًا.</div>');
+    bindCards($("productGrid"));
   }
   function renderCatCounts() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-cat-count]"), function (el) {
@@ -153,7 +231,25 @@
       el.textContent = n ? n + " منتج" : "";
     });
   }
-  function renderAll() { startHeroShowcase(); renderChips(); renderGrid(); renderCart(); renderCatCounts(); }
+  var deepLinkDone = false;
+  function maybeOpenDeepLink() {
+    if (deepLinkDone || !state.products.length) return;
+    deepLinkDone = true;
+    try {
+      var pid = new URLSearchParams(location.search).get("p");
+      if (pid) openProduct(pid);
+    } catch (e) {}
+  }
+  function renderAll() {
+    startHeroShowcase(); renderChips(); renderGrid(); renderCart(); renderCatCounts();
+    renderRecent(); maybeOpenDeepLink();
+  }
+  function productLink(id) {
+    var base = location.origin && location.origin !== "null"
+      ? location.origin + location.pathname
+      : location.href.split(/[?#]/)[0];
+    return base + "?p=" + encodeURIComponent(id);
+  }
 
   /* ---------- تفاصيل المنتج ---------- */
   function openSheet(id) {
@@ -167,6 +263,10 @@
       $(id).classList.remove("open"); $(id).setAttribute("aria-hidden", "true");
     });
     document.body.style.overflow = "";
+    try {
+      var u = new URL(location.href);
+      if (u.searchParams.has("p")) { u.searchParams.delete("p"); history.replaceState(null, "", u); }
+    } catch (e) {}
   }
 
   function renderOpts(containerId, values, selected, onPick) {
@@ -268,9 +368,56 @@
       $("qtyVal").textContent = state.qty;
     };
     draw();
+    recordRecent(p.id);
+    syncFavUI();
+    renderSimilar(p);
+    try { history.replaceState(null, "", productLink(p.id)); } catch (e) {}
     $("addToCartBtn").disabled = !avail;
     $("addToCartBtn").textContent = !avail ? "غير متاح حاليًا" : (Number(p.price) > 0 ? "أضيفي إلى السلة — " + money(p.price) : "اطلبي الآن — السعر عند التأكيد بالتليفون");
     openSheet("productSheet");
+  }
+
+  function renderSimilar(p) {
+    var box = $("similarSection"), grid = $("similarGrid");
+    var list = state.products.filter(function (x) {
+      return String(x.id) !== String(p.id) && x.category === p.category;
+    }).sort(function (a, b) { return (isAvailable(b) ? 1 : 0) - (isAvailable(a) ? 1 : 0); }).slice(0, 4);
+    box.classList.toggle("hidden", !list.length);
+    grid.innerHTML = list.map(cardHTML).join("");
+    bindCards(grid);
+  }
+  function shareCurrent() {
+    var p = state.current; if (!p) return;
+    var url = productLink(p.id);
+    var text = p.name + " — " + money(p.price) + " | Rokia Store — ملابس أطفال، والدفع عند الاستلام";
+    if (navigator.share) {
+      navigator.share({ title: p.name + " | Rokia Store", text: text, url: url }).catch(function () {});
+      return;
+    }
+    var done = function () { toast("اتنسخ رابط المنتج — ابعتيه لأي حد"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(function () { toast(url); });
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { toast(url); }
+      ta.remove();
+    }
+  }
+  function whatsappNumber() { return String(CFG.whatsappNumber || "").replace(/[^\d]/g, ""); }
+  function orderWhatsappDetail() {
+    var p = state.current, num = whatsappNumber();
+    if (!p || !num) return;
+    var lines = ["أهلًا Rokia Store، عاوزة أطلب المنتج ده:",
+      "المنتج: " + p.name];
+    if (p.code) lines.push("الكود: " + p.code);
+    if (state.selSize) lines.push("المقاس: " + state.selSize);
+    if (state.selColor) lines.push("اللون: " + state.selColor);
+    lines.push("العدد: " + state.qty);
+    lines.push("السعر: " + money(p.price));
+    lines.push("رابط المنتج: " + productLink(p.id));
+    window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
   }
 
   /* ---------- السلة ---------- */
@@ -286,6 +433,24 @@
     toast("تمت الإضافة إلى سلة الشراء");
     setTimeout(function () { openCart(); }, 350);
   }
+  /* الكوبونات معرفة في config.js (coupons) — القائمة فاضية افتراضيًا،
+     وخانة الكوبون مش بتظهر للزباين غير لو فيه كوبون مفعّل فعلًا. */
+  function couponDefs() { return Array.isArray(CFG.coupons) ? CFG.coupons : []; }
+  function findCoupon(code) {
+    code = String(code || "").trim().toUpperCase();
+    if (!code) return null;
+    return couponDefs().filter(function (c) {
+      return String(c.code || "").trim().toUpperCase() === code;
+    })[0] || null;
+  }
+  function couponProblem(c, subtotal) {
+    if (!c) return "الكود ده مش موجود، اتأكدي منه وجرّبي تاني";
+    if (c.expires && new Date(c.expires + "T23:59:59") < new Date())
+      return "الكوبون ده انتهت صلاحيته";
+    if (c.minSubtotal && subtotal < Number(c.minSubtotal))
+      return "الكوبون ده بيشتغل على طلبات من " + money(c.minSubtotal) + " وطالع";
+    return "";
+  }
   function cartTotals() {
     var subtotal = state.cart.reduce(function (s, i) { return s + i.price * i.qty; }, 0);
     var gov = $("fGov").value;
@@ -293,7 +458,34 @@
       ? (CFG.shippingFees && gov && CFG.shippingFees[gov] != null
           ? Number(CFG.shippingFees[gov]) : Number(CFG.defaultShippingFee || 0))
       : 0;
-    return { subtotal: subtotal, shipping: shipping, total: subtotal + shipping };
+    var coupon = findCoupon(state.couponCode), discount = 0;
+    if (coupon && state.cart.length && !couponProblem(coupon, subtotal)) {
+      discount = coupon.type === "percent"
+        ? Math.round(subtotal * Number(coupon.value || 0) / 100)
+        : Number(coupon.value || 0);
+      discount = Math.max(0, Math.min(discount, subtotal));
+    }
+    return { subtotal: subtotal, shipping: shipping, discount: discount,
+             coupon: discount > 0 ? coupon : null,
+             total: subtotal - discount + shipping };
+  }
+  function renderCoupon(t) {
+    var box = $("couponBox");
+    box.classList.toggle("hidden", !couponDefs().length);
+    if (!couponDefs().length) return;
+    var applied = $("couponApplied"), msg = $("couponMsg");
+    if (t.coupon) {
+      applied.classList.remove("hidden"); msg.classList.add("hidden");
+      $("couponAppliedText").textContent = "الكوبون " + t.coupon.code + " مفعّل — خصم " + money(t.discount);
+      $("couponInput").value = t.coupon.code;
+    } else {
+      applied.classList.add("hidden");
+      if (state.couponCode) {
+        msg.textContent = couponProblem(findCoupon(state.couponCode), t.subtotal) ||
+          "الكوبون مش مطبّق على الطلب ده";
+        msg.classList.remove("hidden");
+      } else msg.classList.add("hidden");
+    }
   }
   function renderCart() {
     var count = state.cart.reduce(function (s, i) { return s + i.qty; }, 0);
@@ -328,6 +520,9 @@
       });
     });
     var t = cartTotals();
+    renderCoupon(t);
+    $("discountLine").classList.toggle("hidden", !(t.discount > 0));
+    $("discountVal").textContent = "− " + money(t.discount);
     $("subtotalVal").textContent = money(t.subtotal);
     $("shippingVal").textContent = state.cart.length ? money(t.shipping) : "—";
     $("totalVal").textContent = money(t.total);
@@ -361,6 +556,7 @@
     ok = setInvalid("fCity", city.length < 2) && ok;
     ok = setInvalid("fAddress", address.length < 8) && ok;
     if (!ok) { toast("راجع البيانات اللي متعلم عليها بالأحمر"); return null; }
+    saveCustomer();
     var t = cartTotals();
     return {
       customer: { name: name, phone: normalizePhone(phone), governorate: gov,
@@ -370,6 +566,9 @@
                  qty: i.qty, price: i.price, lineTotal: i.price * i.qty };
       }),
       subtotal: t.subtotal, shipping: t.shipping, total: t.total,
+      discount: t.discount,
+      coupon: t.coupon ? { code: t.coupon.code, type: t.coupon.type,
+                           value: Number(t.coupon.value || 0), discount: t.discount } : null,
       payment: "الدفع عند الاستلام",
       createdAt: new Date().toISOString()
     };
@@ -387,6 +586,8 @@
         (i.color ? " | لون " + i.color : "") + " | عدد " + i.qty + " | " + money(i.lineTotal));
     });
     lines.push("المجموع: " + money(order.subtotal));
+    if (order.discount > 0)
+      lines.push("خصم الكوبون " + (order.coupon ? order.coupon.code : "") + ": − " + money(order.discount));
     lines.push("الشحن: " + money(order.shipping));
     lines.push("الإجمالي عند الاستلام: " + money(order.total));
     return lines.join("\n");
@@ -401,24 +602,143 @@
     if (testNote) { note.textContent = testNote; note.classList.remove("hidden"); }
     else note.classList.add("hidden");
   }
-  function finishOrder(orderNumber, isTest) {
-    state.cart = []; saveJSON("clothing_cart", state.cart); renderCart();
+  function finishOrder(orderNumber, isTest, order) {
+    if (order) saveOrderRecord(order, orderNumber);
+    state.cart = []; saveJSON("clothing_cart", state.cart);
+    state.couponCode = ""; saveJSON("clothing_coupon", ""); $("couponInput").value = "";
+    renderCart();
     if (isTest) {
       showSuccess("ده طلب تجريبي — اتسجل على جهازك بس",
-        "رقم الطلب التجريبي: " + orderNumber,
+        "كود الطلب: " + orderNumber + " — تقدر تتابع حالته من قسم «تتبع طلبك» تحت.",
         "الموقع لسه مش مربوط باستقبال طلبات حقيقية (رابط Apps Script ورقم الواتساب فاضيين في config.js)، " +
         "فالطلب ده اتحفظ محليًا للمعاينة بس ومحدش هيكلمك. الربط الحقيقي خطواته في ملف README.");
     } else {
       showSuccess("وصلنا طلبك، شكرًا لك",
-        "رقم طلبك: " + orderNumber + " — هنكلمك قريب نأكد الطلب قبل الشحن، والدفع كاش عند الاستلام.", "");
+        "كود طلبك: " + orderNumber + " — احفظيه عشان تتابعي حالة الطلب من قسم «تتبع طلبك». هنكلمك قريب نأكد الطلب قبل الشحن، والدفع كاش عند الاستلام.", "");
     }
   }
   function saveLocalPreview(order) {
     var orders = loadJSON("clothing_orders_preview", []);
-    var num = "TEST-" + Date.now().toString().slice(-6);
+    var num = makeOrderCode();
     order.orderNumber = num; order.testOnly = true;
     orders.push(order); saveJSON("clothing_orders_preview", orders);
     return num;
+  }
+
+  /* ---------- بيانات العميل محفوظة على جهازه ---------- */
+  function saveCustomer() {
+    saveJSON("clothing_customer", {
+      name: $("fName").value.trim(), phone: $("fPhone").value.trim(),
+      governorate: $("fGov").value, city: $("fCity").value.trim(),
+      address: $("fAddress").value.trim()
+    });
+  }
+  function restoreCustomer() {
+    var c = loadJSON("clothing_customer", null);
+    if (!c) return;
+    if (c.name) $("fName").value = c.name;
+    if (c.phone) $("fPhone").value = c.phone;
+    if (c.governorate) $("fGov").value = c.governorate;
+    if (c.city) $("fCity").value = c.city;
+    if (c.address) $("fAddress").value = c.address;
+    if (c.phone) $("trackPhone").value = c.phone;
+  }
+
+  /* ---------- تتبع حالة الطلب ----------
+     التخزين الحالي localStorage على نفس الجهاز اللي اتعمل منه الطلب،
+     ومحمد يقدر يغيّر الحالة من لوحة الإدارة على نفس الجهاز/المتصفح.
+     التتبع عبر أجهزة مختلفة (الزبونة تتبع من موبايلها وحالة الطلب تتحدث
+     من عند محمد) محتاج ربط Google Sheet: لو appsScriptUrl مضبوط في
+     config.js، التتبع بيقرا الحالة منه (action=track) وده نقطة الربط الجاهزة. */
+  var ORDER_STATUSES = [
+    { key: "received", label: "تم استلام الطلب" },
+    { key: "confirmed", label: "تم التأكيد بالتليفون" },
+    { key: "shipped", label: "تم الشحن" },
+    { key: "delivered", label: "تم التوصيل" }
+  ];
+  function statusLabel(key) {
+    if (key === "cancelled") return "الطلب ملغي";
+    var f = ORDER_STATUSES.filter(function (s) { return s.key === key; })[0];
+    return f ? f.label : "تم استلام الطلب";
+  }
+  function makeOrderCode() {
+    var d = new Date(), pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    return "ROK-" + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) +
+      "-" + Math.floor(1000 + Math.random() * 9000);
+  }
+  var lastOrderCode = "";
+  function saveOrderRecord(order, code) {
+    lastOrderCode = code;
+    var orders = loadJSON("clothing_orders", []);
+    orders = orders.filter(function (o) { return o.code !== code; });
+    orders.unshift({
+      code: code, phone: order.customer.phone, name: order.customer.name,
+      status: "received", total: order.total, createdAt: order.createdAt,
+      items: order.items.map(function (i) { return i.name + " × " + i.qty; })
+    });
+    saveJSON("clothing_orders", orders.slice(0, 50));
+    $("trackCode").value = code;
+    $("trackPhone").value = order.customer.phone;
+  }
+  function findLocalOrder(code, phone) {
+    code = String(code || "").trim().toUpperCase();
+    phone = normalizePhone(phone);
+    var orders = loadJSON("clothing_orders", []);
+    var legacy = loadJSON("clothing_orders_preview", []).map(function (o) {
+      return { code: o.orderNumber, phone: o.customer && o.customer.phone,
+               status: o.status || "received", total: o.total, createdAt: o.createdAt,
+               items: (o.items || []).map(function (i) { return i.name + " × " + i.qty; }) };
+    });
+    return orders.concat(legacy).filter(function (o) {
+      return String(o.code || "").toUpperCase() === code &&
+        normalizePhone(o.phone) === phone;
+    })[0] || null;
+  }
+  function renderTrackResult(order) {
+    var box = $("trackResult");
+    box.classList.remove("hidden");
+    if (!order) {
+      box.innerHTML = '<p class="track-miss">مش لاقيين طلب بالكود ورقم الموبايل دول. ' +
+        "اتأكدي من الكود زي ما ظهرلك بعد الطلب، ولو لسه مش ظاهر هنأكدلك حالته بالتليفون.</p>";
+      return;
+    }
+    var head = '<p class="track-head">طلب <b dir="ltr">' + esc(order.code) + "</b>" +
+      (order.total != null ? " — الإجمالي عند الاستلام: <b>" + money(order.total) + "</b>" : "") + "</p>";
+    if (order.status === "cancelled") {
+      box.innerHTML = head + '<p class="track-cancelled">الطلب ده ملغي. لو ده مش منك، كلمينا وهنراجعه معاكي.</p>';
+      return;
+    }
+    var idx = 0;
+    ORDER_STATUSES.forEach(function (s, i) { if (s.key === order.status) idx = i; });
+    box.innerHTML = head + '<ol class="track-steps">' + ORDER_STATUSES.map(function (s, i) {
+      return '<li class="' + (i < idx ? "done" : i === idx ? "now" : "") + '">' +
+        '<span class="track-dot">' + (i < idx ? "✓" : i + 1) + "</span>" +
+        "<span>" + s.label + "</span></li>";
+    }).join("") + "</ol>" +
+      '<p class="track-now">الحالة دلوقتي: <b>' + statusLabel(order.status) + "</b></p>";
+  }
+  function trackOrder(e) {
+    e.preventDefault();
+    var code = $("trackCode").value.trim(), phone = $("trackPhone").value.trim();
+    if (!code || !validEgyptianMobile(phone)) {
+      toast("اكتبي كود الطلب ورقم الموبايل اللي طلبتي بيه");
+      return;
+    }
+    var local = findLocalOrder(code, phone);
+    if (!CFG.appsScriptUrl) { renderTrackResult(local); return; }
+    var btn = $("trackBtn"); btn.disabled = true; btn.textContent = "بندوّر على طلبك…";
+    fetch(CFG.appsScriptUrl + "?action=track&code=" + encodeURIComponent(code) +
+          "&phone=" + encodeURIComponent(normalizePhone(phone)))
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        btn.disabled = false; btn.textContent = "اعرفي حالة الطلب";
+        if (res && res.ok && res.order) renderTrackResult(res.order);
+        else renderTrackResult(local);
+      })
+      .catch(function () {
+        btn.disabled = false; btn.textContent = "اعرفي حالة الطلب";
+        renderTrackResult(local);
+      });
   }
 
   function submitOrder(e) {
@@ -436,7 +756,7 @@
       }).then(function (r) { return r.json(); })
         .then(function (res) {
           btn.disabled = false; btn.textContent = "تأكيد الطلب";
-          if (res && res.ok) finishOrder(res.orderNumber || "—", false);
+          if (res && res.ok) finishOrder(res.orderNumber || makeOrderCode(), false, order);
           else toast("حصلت مشكلة في إرسال الطلب، جرّب تاني أو ابعته واتساب");
         })
         .catch(function () {
@@ -447,9 +767,9 @@
       var num = saveLocalPreview(order);
       window.open("https://wa.me/" + String(CFG.whatsappNumber).replace(/[^\d]/g, "") +
         "?text=" + encodeURIComponent(orderText(order, num)), "_blank");
-      finishOrder(num, false);
+      finishOrder(num, false, order);
     } else {
-      finishOrder(saveLocalPreview(order), true);
+      finishOrder(saveLocalPreview(order), true, order);
     }
   }
 
@@ -460,7 +780,53 @@
     GOVERNORATES.forEach(function (g) {
       var o = document.createElement("option"); o.value = g; o.textContent = g; gov.appendChild(o);
     });
-    gov.addEventListener("change", renderCart);
+    gov.addEventListener("change", function () { renderCart(); saveCustomer(); });
+    restoreCustomer();
+    ["fName", "fPhone", "fCity", "fAddress"].forEach(function (id) {
+      $(id).addEventListener("input", saveCustomer);
+    });
+    /* واتساب: الزراير مخفية تمامًا لحد ما الرقم يتحط في config.js */
+    if (whatsappNumber()) {
+      var wa = $("waFloat");
+      wa.href = "https://wa.me/" + whatsappNumber() + "?text=" +
+        encodeURIComponent("أهلًا Rokia Store، عندي استفسار عن منتج");
+      wa.classList.remove("hidden");
+      $("detailWhatsappBtn").classList.remove("hidden");
+    }
+    $("detailWhatsappBtn").addEventListener("click", orderWhatsappDetail);
+    $("detailFavBtn").addEventListener("click", function () {
+      if (state.current) toggleFav(state.current.id);
+    });
+    $("detailShareBtn").addEventListener("click", shareCurrent);
+    $("couponApplyBtn").addEventListener("click", function () {
+      var code = $("couponInput").value.trim();
+      if (!code) { toast("اكتبي كود الخصم الأول"); return; }
+      var problem = couponProblem(findCoupon(code), cartTotals().subtotal);
+      if (problem) { toast(problem); return; }
+      state.couponCode = code.toUpperCase();
+      saveJSON("clothing_coupon", state.couponCode);
+      renderCart(); toast("اتفعّل الكوبون، الخصم ظهر في الملخص");
+    });
+    $("couponRemoveBtn").addEventListener("click", function () {
+      state.couponCode = ""; saveJSON("clothing_coupon", "");
+      $("couponInput").value = ""; renderCart();
+    });
+    $("trackForm").addEventListener("submit", trackOrder);
+    $("successTrackBtn").addEventListener("click", function () {
+      closeSheets();
+      if (lastOrderCode) $("trackCode").value = lastOrderCode;
+      var target = $("track");
+      if (target) target.scrollIntoView({ behavior: "smooth" });
+      var local = findLocalOrder($("trackCode").value, $("trackPhone").value);
+      if (local) renderTrackResult(local);
+    });
+    var backTop = $("backTopBtn");
+    window.addEventListener("scroll", function () {
+      backTop.classList.toggle("show", window.scrollY > 600);
+    }, { passive: true });
+    backTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
     $("searchInput").addEventListener("input", function (e) { state.search = e.target.value; renderGrid(); });
     $("sortSelect").addEventListener("change", function (e) { state.sort = e.target.value; renderGrid(); });
     $("openCartBtn").addEventListener("click", openCart);

@@ -1,0 +1,16 @@
+{
+  "name": "Rokia Store — ملابس أطفال",
+  "short_name": "Rokia Store",
+  "description": "ملابس أطفال أنيقة للعيد والمناسبات — طلب سهل أونلاين، تأكيد بالتليفون، ودفع كاش عند الاستلام.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#fbf7f1",
+  "theme_color": "#6d213c",
+  "icons": [
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

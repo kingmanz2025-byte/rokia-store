@@ -319,10 +319,79 @@
       toast("رجعنا لمنتجات الجروب");
     });
 
+    renderOrders();
     initImageTools();
     $("genDescBtn").addEventListener("click", generateDescription);
     load();
     renderPreview();
   }
+  /* ---------- الطلبات وحالة التتبع (localStorage على نفس الجهاز) ---------- */
+  var ORDER_STATUSES = [
+    ["received", "تم استلام الطلب"],
+    ["confirmed", "تم التأكيد بالتليفون"],
+    ["shipped", "تم الشحن"],
+    ["delivered", "تم التوصيل"],
+    ["cancelled", "ملغي"]
+  ];
+  function loadOrders() {
+    var orders = [];
+    try { orders = JSON.parse(localStorage.getItem("clothing_orders") || "[]"); } catch (e) {}
+    var legacy = [];
+    try { legacy = JSON.parse(localStorage.getItem("clothing_orders_preview") || "[]"); } catch (e) {}
+    legacy.forEach(function (o) {
+      if (!o.orderNumber) return;
+      if (orders.some(function (x) { return x.code === o.orderNumber; })) return;
+      orders.push({
+        code: o.orderNumber, phone: o.customer && o.customer.phone,
+        name: o.customer && o.customer.name, status: o.status || "received",
+        total: o.total, createdAt: o.createdAt, legacy: true,
+        items: (o.items || []).map(function (i) { return i.name + " × " + i.qty; })
+      });
+    });
+    return orders;
+  }
+  function saveOrderStatus(code, status) {
+    ["clothing_orders", "clothing_orders_preview"].forEach(function (key) {
+      var list = [];
+      try { list = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) {}
+      var changed = false;
+      list.forEach(function (o) {
+        if ((o.code || o.orderNumber) === code) { o.status = status; changed = true; }
+      });
+      if (changed) { try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {} }
+    });
+  }
+  function renderOrders() {
+    var box = $("adminOrders"); if (!box) return;
+    var orders = loadOrders();
+    $("ordersCount").textContent = orders.length;
+    if (!orders.length) {
+      box.innerHTML = '<p style="color:var(--muted)">لسه مفيش طلبات محفوظة على الجهاز ده. ' +
+        "أي طلب يتعمل من الموقع على نفس المتصفح هيظهر هنا وتقدر تغيّر حالته.</p>";
+      return;
+    }
+    box.innerHTML = orders.map(function (o) {
+      var when = o.createdAt ? new Date(o.createdAt).toLocaleString("ar-EG") : "";
+      var opts = ORDER_STATUSES.map(function (st) {
+        return '<option value="' + st[0] + '"' +
+          ((o.status || "received") === st[0] ? " selected" : "") + ">" + st[1] + "</option>";
+      }).join("");
+      return '<div class="order-row"><div class="order-main">' +
+        '<span class="order-code" dir="ltr">' + esc(o.code) + "</span> — " + esc(o.name || "") +
+        ' <span dir="ltr">' + esc(o.phone || "") + "</span>" +
+        '<div class="order-meta">' + esc((o.items || []).join("، ")) + "</div>" +
+        '<div class="order-meta">الإجمالي عند الاستلام: <b>' + money(o.total) + "</b>" +
+        (when ? " — " + esc(when) : "") + "</div></div>" +
+        '<label style="margin:0">الحالة <select data-order-status="' + esc(o.code) + '">' +
+        opts + "</select></label></div>";
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll("[data-order-status]"), function (sel) {
+      sel.addEventListener("change", function () {
+        saveOrderStatus(sel.dataset.orderStatus, sel.value);
+        toast("اتغيّرت حالة الطلب " + sel.dataset.orderStatus);
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", init);
 })();

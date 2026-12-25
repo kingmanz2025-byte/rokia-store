@@ -4,12 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rokia Store — ملابس أطفال</title>
-<meta name="description" content="Rokia Store — ملابس أطفال للعيد والمناسبات. اختاري المقاس، اطلبي أونلاين، وادفعي عند الاستلام.">
+<meta name="description" content="Rokia Store — ملابس أطفال أنيقة للعيد والمناسبات والخروجات. اختاري المقاس واللون، اطلبي أونلاين، هنكلمك نأكد الطلب بالتليفون، والدفع كاش عند الاستلام مع توصيل لجميع المحافظات.">
+<meta name="theme-color" content="#6d213c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rokia Store">
+<meta property="og:title" content="Rokia Store — ملابس أطفال">
+<meta property="og:description" content="ملابس أطفال أنيقة للعيد والمناسبات — طلب سهل أونلاين، تأكيد بالتليفون قبل الشحن، ودفع كاش عند الاستلام.">
+<meta property="og:url" content="https://kingmanz2025-byte.github.io/rokia-store/">
+<meta property="og:image" content="https://kingmanz2025-byte.github.io/rokia-store/assets/logo.svg">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rokia Store — ملابس أطفال">
+<meta name="twitter:description" content="ملابس أطفال أنيقة للعيد والمناسبات — الدفع عند الاستلام وتوصيل لجميع المحافظات.">
+<meta name="twitter:image" content="https://kingmanz2025-byte.github.io/rokia-store/assets/logo.svg">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rokia Store">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=17">
+  <link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
 
@@ -32,6 +50,7 @@
       <a href="#categories">الأقسام</a>
       <a href="#products">المنتجات</a>
       <a href="#how">طريقة الطلب</a>
+      <a href="#track">تتبع طلبك</a>
     </nav>
     <div class="spacer"></div>
     <button class="cart-btn" id="openCartBtn" type="button" aria-label="افتح سلة الشراء">
@@ -131,6 +150,17 @@
     </div>
   </section>
 
+  <!-- شوفتيه مؤخرًا -->
+  <section class="recent hidden" id="recentSection" aria-label="منتجات شوفتيها مؤخرًا">
+    <div class="wrap">
+      <div class="recent-head">
+        <h2>شوفتيه مؤخرًا</h2>
+        <span class="head-orn" aria-hidden="true"></span>
+      </div>
+      <div class="recent-row" id="recentRow"></div>
+    </div>
+  </section>
+
   <!-- المنتجات -->
   <section class="products" id="products">
     <div class="wrap">
@@ -173,6 +203,29 @@
         <div class="step"><b>٢</b><h3>اكتبي بياناتك</h3><p>الاسم ورقم الموبايل والعنوان، وأرسلي الطلب في دقيقة.</p></div>
         <div class="step"><b>٣</b><h3>استلمي وادفعي</h3><p>هنكلمك نأكد الطلب، والدفع كاش عند الاستلام.</p></div>
       </div>
+    </div>
+  </section>
+  <!-- تتبع الطلب -->
+  <section class="track" id="track">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-eyebrow">تتبع الطلب</p>
+        <h2>طلبك وصل لفين؟</h2>
+        <span class="head-orn" aria-hidden="true"></span>
+      </div>
+      <form class="track-box" id="trackForm" novalidate>
+        <div class="field">
+          <label for="trackCode">كود الطلب</label>
+          <input id="trackCode" dir="ltr" style="text-align:right" placeholder="مثال: ROK-261226-1234" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="trackPhone">رقم الموبايل اللي طلبتي بيه</label>
+          <input id="trackPhone" inputmode="tel" dir="ltr" style="text-align:right" placeholder="01xxxxxxxxx" autocomplete="tel">
+        </div>
+        <button class="primary track-btn" type="submit" id="trackBtn">اعرفي حالة الطلب</button>
+        <p class="track-note">كود الطلب بيظهرلك بعد ما تأكدي الطلب. لو مش لاقية طلبك، هنأكدلك حالته بالتليفون.</p>
+        <div class="track-result hidden" id="trackResult" aria-live="polite"></div>
+      </form>
     </div>
   </section>
 </main>
@@ -227,6 +280,16 @@
     <span class="price" id="detailPrice"></span>
     <span class="old-price hidden" id="detailOldPrice"></span>
   </div>
+  <div class="detail-actions">
+    <button type="button" class="action-btn" id="detailFavBtn" aria-pressed="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span id="detailFavText">أضيفي للمفضلة</span>
+    </button>
+    <button type="button" class="action-btn" id="detailShareBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+      <span>مشاركة المنتج</span>
+    </button>
+  </div>
   <p class="desc" id="detailDesc"></p>
   <p class="stock-note" id="detailStock"></p>
 
@@ -247,9 +310,14 @@
   </div>
 
   <button class="primary" id="addToCartBtn" type="button">أضيفي إلى السلة</button>
+  <button class="secondary wa-detail hidden" id="detailWhatsappBtn" type="button">اطلبي واتساب</button>
   <p class="sheet-note">الدفع عند الاستلام — هنكلمك نأكد الطلب والمقاس قبل الشحن.</p>
    </div>
   </div>
+  <section class="similar hidden" id="similarSection" aria-label="منتجات مشابهة">
+    <h3>ممكن يعجبك كمان</h3>
+    <div class="similar-grid" id="similarGrid"></div>
+  </section>
 </section>
 
 <!-- السلة وإتمام الطلب -->
@@ -266,8 +334,22 @@
   <div id="cartContent">
     <div id="cartItems"></div>
 
+    <div class="coupon-box hidden" id="couponBox">
+      <label for="couponInput">عندك كود خصم؟</label>
+      <div class="coupon-row">
+        <input id="couponInput" dir="ltr" style="text-align:right" placeholder="اكتبي الكود هنا" autocomplete="off">
+        <button type="button" class="coupon-apply" id="couponApplyBtn">تفعيل</button>
+      </div>
+      <p class="coupon-msg hidden" id="couponMsg" aria-live="polite"></p>
+      <p class="coupon-applied hidden" id="couponApplied">
+        <span id="couponAppliedText"></span>
+        <button type="button" id="couponRemoveBtn">شيل الكوبون</button>
+      </p>
+    </div>
+
     <div class="totals">
       <div class="line"><span>المجموع</span><span id="subtotalVal">0</span></div>
+      <div class="line discount-line hidden" id="discountLine"><span>خصم الكوبون</span><span id="discountVal">0</span></div>
       <div class="line"><span>الشحن</span><span id="shippingVal">—</span></div>
       <div class="grand"><span>الإجمالي عند الاستلام</span><span id="totalVal">0</span></div>
     </div>
@@ -322,6 +404,7 @@
     <h3 id="successTitle">وصلنا طلبك</h3>
     <p id="successText"></p>
     <div class="test-note hidden" id="testNote"></div>
+    <button class="secondary" type="button" id="successTrackBtn">تتبعي حالة طلبك</button>
     <button class="primary" type="button" data-close>متابعة التسوق</button>
   </div>
 </section>
@@ -336,9 +419,17 @@
   <span class="lightbox-counter" id="lightboxCounter"></span>
 </div>
 
+<a class="wa-float hidden" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="اطلبي أو استفسري واتساب">
+  <svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23 4.54 0 8.23 3.69 8.23 8.24 0 4.54-3.7 8.23-8.23 8.23Zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.49-.41-.42-.56-.43h-.48c-.16 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z"/></svg>
+  <span>واتساب</span>
+</a>
+<button class="back-top" id="backTopBtn" type="button" aria-label="ارجعي لفوق">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js"></script>
-<script src="app.js?v=17"></script>
+<script src="config.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
