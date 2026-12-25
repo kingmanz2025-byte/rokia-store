@@ -28,13 +28,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=23">
+  <link rel="stylesheet" href="styles.css?v=24">
 </head>
 <body>
 
 <div class="topbar" id="topbar">
   <div class="wrap topbar-in">
     <span id="announcementText">الدفع عند الاستلام وتأكيد بالتليفون قبل الشحن</span>
+  </div>
+</div>
+
+<!-- عرض فلاش بعدّاد — بيظهر بس لو مضبوط في config ولسه ما انتهاش -->
+<div class="flash-bar hidden" id="flashBar" role="status">
+  <div class="wrap flash-in">
+    <span class="flash-text" id="flashText"></span>
+    <span class="flash-count" id="flashCount" dir="ltr" aria-label="الوقت المتبقي على العرض"></span>
   </div>
 </div>
 
@@ -315,6 +323,56 @@
         <p class="track-note">كود الطلب بيظهرلك بعد ما تأكدي الطلب. لو مش لاقية طلبك، هنأكدلك حالته بالتليفون.</p>
         <div class="track-result hidden" id="trackResult" aria-live="polite"></div>
       </form>
+    </div>
+  </section>
+  <!-- إحالة ومسابقة وقائمة VIP -->
+  <section class="marketing" id="marketing" aria-label="رشحي صديقتك ومسابقة الصورة وقائمة VIP">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-eyebrow">شاركينا الفرحة</p>
+        <h2>رشحي، شاركي، وكوني أول من يعرف</h2>
+        <span class="head-orn" aria-hidden="true"></span>
+      </div>
+      <div class="marketing-grid">
+        <article class="marketing-card">
+          <h3>رشحي صديقتك</h3>
+          <p id="referralText">عجبتك تشكيلتنا؟ ابعتي رابط المتجر لصديقتك وخليها تشوف بنفسها.</p>
+          <div class="field">
+            <label for="referralPhone">رقم موبايلك (اختياري — بيبقى كود الإحالة بتاعك)</label>
+            <input id="referralPhone" inputmode="tel" dir="ltr" style="text-align:right" placeholder="01xxxxxxxxx" autocomplete="tel">
+          </div>
+          <div class="marketing-actions">
+            <button class="primary" type="button" id="referralShareBtn">شاركي على واتساب</button>
+            <button class="secondary" type="button" id="referralCopyBtn">انسخي الرابط</button>
+          </div>
+        </article>
+        <article class="marketing-card">
+          <h3>شاركينا صورة طفلك بالطقم</h3>
+          <p id="contestText">اشتريتي طقم من عندنا؟ ابعتيلنا صورة طفلك وهو لابسه على واتساب، ويسعدنا نشاركها هنا بعد إذنك.</p>
+          <p class="marketing-note">الصور ممكن تتعرض على الموقع أو صفحاتنا بعد إذن صاحبتها بس، ومش هننشر أي صورة من غير موافقتك.</p>
+          <div class="marketing-actions">
+            <button class="primary" type="button" id="contestBtn">ابعتيلنا الصورة واتساب</button>
+          </div>
+        </article>
+        <article class="marketing-card">
+          <h3>قائمة VIP</h3>
+          <p>كوني أول من يعرف بالجديد والعروض قبل أي حد.</p>
+          <form id="vipForm" novalidate>
+            <div class="field">
+              <label for="vipName">الاسم</label>
+              <input id="vipName" placeholder="اسمك" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="vipPhone">رقم الموبايل</label>
+              <input id="vipPhone" inputmode="tel" dir="ltr" style="text-align:right" placeholder="01xxxxxxxxx" autocomplete="tel">
+            </div>
+            <div class="marketing-actions">
+              <button class="primary" type="submit">اشتركي في VIP</button>
+            </div>
+            <p class="marketing-note">الاشتراك الفعلي بيتم برسالة الواتساب اللي هتتفتحلك بعد ما تدوسي اشتركي — ابعتيها عشان توصلك العروض.</p>
+          </form>
+        </article>
+      </div>
     </div>
   </section>
   <!-- أسئلة شائعة وسياسة الاستبدال -->
@@ -656,7 +714,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <section class="print-order" id="printOrder" aria-hidden="true"></section>
 
-<script src="config.js?v=23"></script>
-<script src="app.js?v=23"></script>
+<script src="config.js?v=24"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

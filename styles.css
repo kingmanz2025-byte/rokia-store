@@ -1201,3 +1201,20 @@ html[data-theme="dark"] .voice-btn.listening{background:#7c2745}
 }
 .footer-qr p{margin:0;font-weight:700;color:var(--brand);line-height:1.7}
 .footer-qr a{color:var(--accent);font-weight:800}
+
+/* ---------- عرض فلاش + أقسام تسويقية ---------- */
+.flash-bar{background:linear-gradient(90deg,var(--brand),var(--brand-deep));color:#fdf6ee;font-size:.9rem}
+.flash-in{display:flex;align-items:center;justify-content:center;gap:14px;padding:9px 18px;flex-wrap:wrap;text-align:center}
+.flash-text{font-weight:800}
+.flash-count{font-weight:800;color:#e7c87e;background:rgba(0,0,0,.22);border:1px solid rgba(231,200,126,.55);border-radius:999px;padding:2px 14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.marketing{padding:62px 0 66px;border-top:1px solid var(--line)}
+.marketing-grid{display:grid;gap:18px;margin-top:34px}
+@media(min-width:860px){.marketing-grid{grid-template-columns:repeat(3,1fr)}}
+.marketing-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-soft);padding:26px 24px;display:flex;flex-direction:column;gap:12px}
+.marketing-card h3{margin:0;color:var(--brand);font-size:1.22rem}
+.marketing-card p{margin:0;color:var(--muted)}
+.marketing-card .field{margin:0}
+.marketing-note{font-size:.85rem}
+.marketing-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+.marketing-actions .primary,.marketing-actions .secondary{flex:1 1 auto}
+.marketing-actions .primary,.marketing-actions .secondary{width:auto;margin-top:0;padding:13px 18px;font-size:.98rem}

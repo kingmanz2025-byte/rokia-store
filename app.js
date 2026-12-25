@@ -406,7 +406,7 @@
     // غير كده بنقرا products.json. لو الاتنين فشلوا بنعرض رسالة واضحة.
     var sheetUrl = CFG.appsScriptUrl ? CFG.appsScriptUrl + "?action=products" : null;
     var tryJson = function () {
-      return fetch("products.json?v=23", { cache: "no-store" }).then(function (r) {
+      return fetch("products.json?v=24", { cache: "no-store" }).then(function (r) {
         if (!r.ok) throw new Error("products.json");
         return r.json();
       });
@@ -421,7 +421,7 @@
       // الصور الحقيقية محفوظة في ملفين منفصلين عشان حجم products.json
       var needImages = state.products.some(function (p) { return String(p.image || "").indexOf("img:") === 0; });
       if (!needImages) { renderAll(); return; }
-      Promise.all(["images1.json?v=23", "images2.json?v=23"].map(function (u) {
+      Promise.all(["images1.json?v=24", "images2.json?v=24"].map(function (u) {
         return fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
       })).then(function (parts) {
         var map = Object.assign({}, parts[0], parts[1]);
@@ -921,8 +921,12 @@
   }
   function couponProblem(c, subtotal) {
     if (!c) return "الكود ده مش موجود، اتأكدي منه وجرّبي تاني";
-    if (c.expires && new Date(c.expires + "T23:59:59") < new Date())
-      return "الكوبون ده انتهت صلاحيته";
+    if (c.expires) {
+      var exp = String(c.expires);
+      var expDate = new Date(exp.indexOf("T") !== -1 ? exp : exp + "T23:59:59");
+      if (!isNaN(expDate) && expDate < new Date())
+        return "الكوبون ده انتهت صلاحيته";
+    }
     if (c.minSubtotal && subtotal < Number(c.minSubtotal))
       return "الكوبون ده بيشتغل على طلبات من " + money(c.minSubtotal) + " وطالع";
     return "";
@@ -1521,6 +1525,103 @@
   }
 
   /* ---------- ربط الأحداث ---------- */
+  /* ---------- تسويق: فلاش / إحالة / مسابقة صورة / VIP ----------
+     المكافآت والجوائز من config.js وفاضية افتراضيًا، فالواجهة ما
+     بتوعدش الزبونة بمبلغ أو نسبة أو جائزة محددة غير لو محمد ضبطها.
+     عرض الفلاش وكوبون FLASH15 مفعّلين بقرار محمد لحد 1 يناير 2027. */
+  function validEgyptMobile(v) {
+    return /^01[0125]\d{8}$/.test(String(v || "").replace(/[^\d]/g, ""));
+  }
+  function storeShareUrl(refCode) {
+    var base = location.origin + location.pathname;
+    return refCode ? base + "?ref=" + encodeURIComponent(refCode) : base;
+  }
+  function initFlashSale() {
+    var fs = CFG.flashSale || {};
+    var end = fs.endsAt ? new Date(fs.endsAt) : null;
+    var text = String(fs.text || "").trim();
+    var bar = $("flashBar");
+    if (!bar || !text || !end || isNaN(end)) return;
+    var tick = function () {
+      var ms = end - new Date();
+      if (ms <= 0) { bar.classList.add("hidden"); clearInterval(timer); return; }
+      var sec = Math.floor(ms / 1000);
+      var d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600),
+          m = Math.floor(sec % 3600 / 60), ss = sec % 60;
+      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+      $("flashCount").textContent =
+        (d > 0 ? d + " يوم و " : "") + pad(h) + ":" + pad(m) + ":" + pad(ss);
+      bar.classList.remove("hidden");
+    };
+    $("flashText").textContent = text;
+    var timer = setInterval(tick, 1000);
+    tick();
+  }
+  function initMarketing() {
+    initFlashSale();
+    /* كود إحالة جاي في الرابط: بيتحفظ على الجهاز بس */
+    try {
+      var ref = new URLSearchParams(location.search).get("ref");
+      if (ref) saveJSON("clothing_ref", String(ref).slice(0, 32));
+    } catch (e) {}
+    var reward = String(CFG.referralReward || "").trim();
+    if (reward) $("referralText").textContent = reward;
+    var prize = String(CFG.contestPrize || "").trim();
+    if (prize) $("contestText").textContent =
+      "اشتريتي طقم من عندنا؟ ابعتيلنا صورة طفلك وهو لابسه على واتساب. " + prize;
+    var referralLink = function () {
+      var phone = $("referralPhone").value.replace(/[^\d]/g, "");
+      if (phone && !validEgyptMobile(phone)) {
+        toast("اكتبي رقم موبايل مصري صحيح أو سيبيه فاضي");
+        return null;
+      }
+      return storeShareUrl(phone);
+    };
+    $("referralShareBtn").addEventListener("click", function () {
+      var url = referralLink(); if (!url) return;
+      var msg = "شوفي متجر " + (CFG.storeName || "Rokia Store") +
+        " لملابس الأطفال، تشكيلته حلوة والدفع عند الاستلام: " + url;
+      if (navigator.share) {
+        navigator.share({ title: CFG.storeName || "Rokia Store", text: msg, url: url })
+          .catch(function () {});
+      } else {
+        window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+      }
+    });
+    $("referralCopyBtn").addEventListener("click", function () {
+      var url = referralLink(); if (!url) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(
+          function () { toast("اتنسخ رابط الإحالة"); },
+          function () { toast(url); });
+      } else toast(url);
+    });
+    $("contestBtn").addEventListener("click", function () {
+      var num = whatsappNumber();
+      if (!num) { toast("ابعتيلنا الصورة على واتساب المتجر"); return; }
+      var msg = "أهلًا " + (CFG.storeName || "Rokia Store") +
+        "، دي صورة طفلي بالطقم اللي اشتريناه من عندكم، وموافقة على عرضها بعد إذني.";
+      window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(msg), "_blank");
+    });
+    var vip = loadJSON("clothing_vip", null);
+    if (vip && vip.name) $("vipName").value = vip.name;
+    if (vip && vip.phone) $("vipPhone").value = vip.phone;
+    $("vipForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = $("vipName").value.trim();
+      var phone = $("vipPhone").value.replace(/[^\d]/g, "");
+      if (!name) { toast("اكتبي اسمك الأول"); return; }
+      if (!validEgyptMobile(phone)) { toast("اكتبي رقم موبايل مصري صحيح"); return; }
+      saveJSON("clothing_vip", { name: name, phone: phone });
+      var num = whatsappNumber();
+      if (!num) { toast("اتسجلتي عندنا، وهنبعتلك الجديد قريب"); return; }
+      var msg = "أهلًا " + (CFG.storeName || "Rokia Store") + "، أنا " + name +
+        " (" + phone + ") وعاوزة أشترك في قائمة VIP عشان يوصلني الجديد والعروض أول بأول.";
+      window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(msg), "_blank");
+      toast("ابعتى رسالة الواتساب عشان اشتراكك يكمل");
+    });
+  }
+
   function init() {
     initTheme();
     initVoiceSearch();
@@ -1714,6 +1815,7 @@
     $("shareCartBtn").addEventListener("click", shareCart);
     $("reorderBtn").addEventListener("click", reorderLast);
     initGiftFinder();
+    initMarketing();
     loadProducts();
     renderCart();
   }
