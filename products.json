@@ -1109,21 +1109,24 @@
   "category": "أطفال",
   "price": 550,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:34a231bf25e7",
   "sizes": [
    "6",
    "8"
   ],
   "colors": [
-   "بيج",
-   "أسود"
+   "أسود",
+   "أبيض"
   ],
   "stock": null,
   "available": true,
-  "description": "سويت شيرت وجينز من تشكيلة أطفال في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: سويت شيرت ميلتون مبطن وجينز. المقاسات المتاحة: 6، 8. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "طقم أولادي: سويت شيرت أسود وأبيض مخطط بجيب دبدوب، وبنطلون أسود. إطلالة شيك ومريحة.",
   "material": "سويت شيرت ميلتون مبطن وجينز",
   "wholesale": true,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831113948150061/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831113948150061/",
+  "images": [
+   "img:34a231bf25e7"
+  ]
  },
  {
   "id": "rokia-586",
@@ -1531,6 +1534,55 @@
   "source_url": "https://www.facebook.com/groups/1830642714863851/posts/1830825274845595/",
   "images": [
    "img:62a5743bfc58"
+  ]
+ },
+ {
+  "id": "manoon-17dec",
+  "code": "",
+  "name": "بيجامة بناتي قطيفة قلوب عنابي",
+  "category": "بناتي",
+  "price": 0,
+  "oldPrice": null,
+  "image": "img:8a0460e391f4",
+  "sizes": [],
+  "colors": [
+   "عنابي",
+   "أبيض"
+  ],
+  "stock": null,
+  "available": true,
+  "description": "بيجامة بناتي قطيفة عنابي دافية بقلوب بيضاء وفيونكة على الصدر، ناعمة ومريحة لليالي الشتاء.",
+  "material": "سويت شيرت ميلتون مبطن وجينز",
+  "source_url": "https://www.facebook.com/groups/1830642714863851/posts/1830747021520087/",
+  "images": [
+   "img:8a0460e391f4"
+  ]
+ },
+ {
+  "id": "code-881",
+  "code": "881",
+  "name": "طقم أولادي هودي باريس (881)",
+  "category": "أولادي",
+  "price": 0,
+  "oldPrice": null,
+  "image": "img:be3dc5c63cac",
+  "sizes": [
+   "1",
+   "2",
+   "4",
+   "6"
+  ],
+  "colors": [
+   "أسود",
+   "رمادي"
+  ],
+  "stock": null,
+  "available": true,
+  "description": "طقم أولادي هودي أسود بجيوب رمادية وكتابة باريس، وبنطلون بجيوب جانبية. مقاسات 1 و2 و4 و6.",
+  "material": "سويت شيرت ميلتون مبطن وجينز",
+  "source_url": "https://www.facebook.com/groups/1830642714863851/posts/1830805891514200/",
+  "images": [
+   "img:be3dc5c63cac"
   ]
  }
 ]
