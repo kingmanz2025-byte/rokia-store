@@ -14,6 +14,7 @@
     favorites: loadJSON("clothing_favorites", []),
     recent: loadJSON("clothing_recent", []),
     couponCode: loadJSON("clothing_coupon", ""),
+    compare: loadJSON("clothing_compare", []),
     current: null, selSize: "", selColor: "", qty: 1, galleryImages: [], galleryIndex: 0
   };
 
@@ -78,16 +79,285 @@
   function bindCards(container) {
     Array.prototype.forEach.call(container.querySelectorAll("[data-open]"), function (el) {
       el.addEventListener("click", function (e) {
-        if (e.target.closest && e.target.closest("[data-fav]")) return;
+        if (e.target.closest && e.target.closest("[data-fav],[data-compare]")) return;
         openProduct(el.dataset.open);
       });
     });
+
     Array.prototype.forEach.call(container.querySelectorAll("[data-fav]"), function (b) {
       b.addEventListener("click", function (e) {
         e.stopPropagation(); toggleFav(b.dataset.fav);
       });
     });
+    Array.prototype.forEach.call(container.querySelectorAll("[data-compare]"), function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation(); toggleCompare(b.dataset.compare);
+      });
+    });
   }
+
+  /* ---------- مقارنة المنتجات (حتى 3) ---------- */
+  var COMPARE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 21h14M12 6H7m5 0h5M7 6l-2.5 6a3.6 3.6 0 0 0 5 0L7 6Zm10 0-2.5 6a3.6 3.6 0 0 0 5 0L17 6Z"/></svg>';
+  function inCompare(id) { return state.compare.indexOf(String(id)) !== -1; }
+  function compareBtnHTML(p) {
+    var on = inCompare(p.id);
+    return '<button type="button" class="compare-btn' + (on ? " on" : "") +
+      '" data-compare="' + esc(p.id) + '" aria-pressed="' + on + '" aria-label="' +
+      (on ? "شيلي من المقارنة" : "أضيفي للمقارنة") + '">' + COMPARE_SVG +
+      "<span>" + (on ? "في المقارنة" : "قارني") + "</span></button>";
+  }
+  function compareProducts() {
+    return state.compare.map(function (id) {
+      return state.products.filter(function (x) { return String(x.id) === String(id); })[0];
+    }).filter(Boolean);
+  }
+  function syncCompareUI() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-compare]"), function (b) {
+      var on = inCompare(b.dataset.compare);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on);
+      b.setAttribute("aria-label", on ? "شيلي من المقارنة" : "أضيفي للمقارنة");
+      var label = b.querySelector("span");
+      if (label) label.textContent = on ? "في المقارنة" : "قارني";
+    });
+    renderCompareBar();
+  }
+  function toggleCompare(id) {
+    id = String(id);
+    var i = state.compare.indexOf(id);
+    if (i !== -1) { state.compare.splice(i, 1); toast("اتشال من المقارنة"); }
+    else if (state.compare.length >= 3) { toast("المقارنة لحد 3 منتجات بس، شيلي واحد الأول"); return; }
+    else { state.compare.push(id); toast("اتضاف للمقارنة (" + state.compare.length + " من 3)"); }
+    saveJSON("clothing_compare", state.compare);
+    syncCompareUI();
+    if (!$("compareModal").classList.contains("hidden")) renderCompareTable();
+  }
+  function renderCompareBar() {
+    var bar = $("compareBar"); if (!bar) return;
+    var items = compareProducts();
+    bar.classList.toggle("hidden", !items.length);
+    document.body.classList.toggle("has-compare-bar", !!items.length);
+    $("compareBarItems").innerHTML = items.map(function (p) {
+      return '<span class="compare-chip"><img src="' + esc(p.image || "assets/placeholder.svg") +
+        '" alt="" onerror="this.src=\'assets/placeholder.svg\'"><b>' + esc(p.name) + "</b>" +
+        '<button type="button" data-compare-remove="' + esc(p.id) +
+        '" aria-label="شيلي ' + esc(p.name) + ' من المقارنة">✕</button></span>';
+    }).join("");
+    Array.prototype.forEach.call(bar.querySelectorAll("[data-compare-remove]"), function (b) {
+      b.addEventListener("click", function () { toggleCompare(b.dataset.compareRemove); });
+    });
+    var openBtn = $("compareOpenBtn");
+    openBtn.disabled = items.length < 2;
+    openBtn.textContent = items.length < 2 ? "اختاري منتج كمان" : "قارني (" + items.length + ")";
+  }
+  function renderCompareTable() {
+    var items = compareProducts();
+    if (items.length < 2) { $("compareModal").classList.add("hidden"); return; }
+    var shortDesc = function (p) {
+      var d = String(p.description || "").trim();
+      return d.length > 150 ? d.slice(0, 150).trim() + "…" : (d || "—");
+    };
+    var row = function (label, fn) {
+      return "<tr><th>" + label + "</th>" + items.map(function (p) {
+        return "<td>" + fn(p) + "</td>";
+      }).join("") + "</tr>";
+    };
+    $("compareTableWrap").innerHTML =
+      '<table class="compare-table"><tbody>' +
+      row("", function (p) {
+        return '<img class="compare-img" src="' + esc(p.image || "assets/placeholder.svg") +
+          '" alt="' + esc(p.name) + '" onerror="this.src=\'assets/placeholder.svg\'">' +
+          '<b class="compare-name">' + esc(p.name) + "</b>";
+      }) +
+      row("السعر", function (p) {
+        return '<span class="compare-price">' + money(p.price) + "</span>" +
+          (discountPct(p) ? '<span class="old-price"> ' + money(p.oldPrice) + "</span>" : "");
+      }) +
+      row("القسم", function (p) { return esc(p.category || "—"); }) +
+      row("المقاسات", function (p) {
+        return p.sizes && p.sizes.length ? esc(p.sizes.join(" · ")) : "تتأكد بالتليفون";
+      }) +
+      row("الألوان", function (p) {
+        return p.colors && p.colors.length ? esc(p.colors.join(" · ")) : "تتأكد بالتليفون";
+      }) +
+      row("الحالة", function (p) { return isAvailable(p) ? "متوفر" : "نفد مؤقتًا"; }) +
+      row("الوصف", function (p) { return esc(shortDesc(p)); }) +
+      row("", function (p) {
+        return '<button type="button" class="compare-open-product" data-compare-open="' + esc(p.id) +
+          '">افتحي المنتج</button>' +
+          '<button type="button" class="compare-remove-product" data-compare-remove2="' + esc(p.id) +
+          '">شيلي من المقارنة</button>';
+      }) +
+      "</tbody></table>";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-compare-open]"), function (b) {
+      b.addEventListener("click", function () {
+        $("compareModal").classList.add("hidden");
+        openProduct(b.dataset.compareOpen);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-compare-remove2]"), function (b) {
+      b.addEventListener("click", function () { toggleCompare(b.dataset.compareRemove2); });
+    });
+  }
+
+  /* ---------- لوك بوك: إطلالات من صور منتجات حقيقية ---------- */
+  function renderLookbook() {
+    var box = $("lookbookSection"), grid = $("lookbookGrid");
+    if (!box || !grid) return;
+    var withImg = state.products.filter(function (p) {
+      return String(p.image || "").indexOf("data:") === 0;
+    });
+    if (!withImg.length) { box.classList.add("hidden"); return; }
+    var featured = withImg.filter(function (p) { return p.featured; });
+    var rest = withImg.filter(function (p) { return !p.featured; });
+    var picks = featured.slice(0, 8);
+    var step = Math.max(1, Math.floor(rest.length / Math.max(1, 8 - picks.length)));
+    for (var i = 0; i < rest.length && picks.length < 8; i += step) picks.push(rest[i]);
+    for (var j = 0; j < rest.length && picks.length < 8; j++)
+      if (picks.indexOf(rest[j]) === -1) picks.push(rest[j]);
+    box.classList.remove("hidden");
+    grid.innerHTML = picks.map(function (p) {
+      return '<figure class="lookbook-item" data-open="' + esc(p.id) +
+        '" role="button" tabindex="0" aria-label="شوفي ' + esc(p.name) + '">' +
+        '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy">' +
+        '<figcaption><b>' + esc(p.name) + "</b><span>" + money(p.price) + "</span></figcaption></figure>";
+    }).join("");
+    bindCards(grid);
+    Array.prototype.forEach.call(grid.querySelectorAll(".lookbook-item"), function (el) {
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openProduct(el.dataset.open); }
+      });
+    });
+  }
+
+  /* ---------- مساعد اختيار المقاس ---------- */
+  var SIZE_LADDER = [
+    { label: "6 شهور", age: 0.5, height: 68 },
+    { label: "12 شهر", age: 1, height: 76 },
+    { label: "18 شهر", age: 1.5, height: 82 },
+    { label: "24 شهر", age: 2, height: 88 },
+    { label: "2", age: 2, height: 92 },
+    { label: "3", age: 3, height: 98 },
+    { label: "4", age: 4, height: 104 },
+    { label: "5", age: 5, height: 110 },
+    { label: "6", age: 6, height: 116 },
+    { label: "8", age: 8, height: 128 },
+    { label: "10", age: 10, height: 140 },
+    { label: "12", age: 12, height: 152 },
+    { label: "14", age: 14, height: 164 },
+    { label: "16", age: 16, height: 172 },
+    { label: "18", age: 18, height: 178 },
+    { label: "20", age: 20, height: 184 }
+  ];
+  function suggestSize(age, height) {
+    var byAge = -1, byHeight = -1, i;
+    if (age != null && !isNaN(age)) {
+      byAge = SIZE_LADDER.length - 1;
+      for (i = 0; i < SIZE_LADDER.length; i++)
+        if (age <= SIZE_LADDER[i].age) { byAge = i; break; }
+    }
+    if (height != null && !isNaN(height) && height > 0) {
+      byHeight = SIZE_LADDER.length - 1;
+      for (i = 0; i < SIZE_LADDER.length; i++)
+        if (height <= SIZE_LADDER[i].height) { byHeight = i; break; }
+    }
+    var idx = Math.max(byAge, byHeight);
+    return idx < 0 ? null : SIZE_LADDER[idx].label;
+  }
+  function runSizeAssistant() {
+    var ageRaw = $("childAge").value.trim(), heightRaw = $("childHeight").value.trim();
+    var age = ageRaw === "" ? null : Number(ageRaw);
+    var height = heightRaw === "" ? null : Number(heightRaw);
+    var out = $("sizeSuggestResult");
+    out.classList.remove("hidden");
+    if (age == null || isNaN(age) || age < 0 || age > 20) {
+      out.textContent = "اكتبي عمر الطفل بالسنوات الأول (من 0 لحد 20)، والطول اختياري لو عارفاه.";
+      return;
+    }
+    if (heightRaw !== "" && (isNaN(height) || height < 40 || height > 200)) {
+      out.textContent = "الطول شكله مش مظبوط — اكتبيه بالسم (مثال: 110) أو سيبيه فاضي.";
+      return;
+    }
+    var label = suggestSize(age, height);
+    var extra = "";
+    if (state.current && state.current.sizes && state.current.sizes.length) {
+      var has = state.current.sizes.map(String).indexOf(String(label)) !== -1;
+      extra = has
+        ? " والمقاس ده متوفر في المنتج اللي فاتحاه."
+        : " المقاس ده مش ضمن مقاسات المنتج اللي فاتحاه (" +
+          state.current.sizes.join(" · ") + ")، فهنراجع معاكي الأنسب بالتليفون.";
+    }
+    out.innerHTML = "المقاس المقترح: <b>" + esc(label) + "</b>." + esc(extra) +
+      " ده اقتراح تقريبي، وهنأكد المقاس معاكي بالتليفون قبل الشحن.";
+  }
+
+  /* ---------- الوضع الليلي ---------- */
+  function applyTheme(dark) {
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+    else document.documentElement.removeAttribute("data-theme");
+    var btn = $("themeToggleBtn");
+    if (btn) {
+      btn.setAttribute("aria-pressed", dark);
+      btn.setAttribute("aria-label", dark ? "إيقاف الوضع الليلي" : "تفعيل الوضع الليلي");
+      btn.title = dark ? "الوضع النهاري" : "الوضع الليلي";
+    }
+    var meta = $("themeColorMeta");
+    if (meta) meta.setAttribute("content", dark ? "#1d1218" : "#6d213c");
+  }
+  function initTheme() {
+    var dark = false;
+    try { dark = localStorage.getItem("clothing_theme") === "dark"; } catch (e) {}
+    applyTheme(dark);
+    $("themeToggleBtn").addEventListener("click", function () {
+      dark = document.documentElement.getAttribute("data-theme") !== "dark";
+      applyTheme(dark);
+      try { localStorage.setItem("clothing_theme", dark ? "dark" : "light"); } catch (e) {}
+      toast(dark ? "الوضع الليلي اشتغل" : "رجعنا للوضع النهاري");
+    });
+  }
+
+  /* ---------- البحث الصوتي ---------- */
+  function initVoiceSearch() {
+    var btn = $("voiceSearchBtn"); if (!btn) return;
+    var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Rec) return;
+    btn.classList.remove("hidden");
+    var rec = null, listening = false;
+    btn.addEventListener("click", function () {
+      if (listening && rec) { try { rec.stop(); } catch (e) {} return; }
+      rec = new Rec();
+      rec.lang = "ar-EG";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onstart = function () {
+        listening = true; btn.classList.add("listening");
+        btn.setAttribute("aria-label", "بسمعك دلوقتي، دوسي للإيقاف");
+        toast("قولي اسم المنتج اللي بتدوري عليه…");
+      };
+      rec.onresult = function (e) {
+        var text = e.results && e.results[0] && e.results[0][0]
+          ? String(e.results[0][0].transcript || "").trim() : "";
+        if (!text) return;
+        var input = $("searchInput");
+        input.value = text; state.search = text;
+        hideSearchSuggestions(); renderGrid();
+        var target = $("products");
+        if (target) target.scrollIntoView({ behavior: "smooth" });
+      };
+      rec.onerror = function (e) {
+        if (e && (e.error === "not-allowed" || e.error === "service-not-allowed"))
+          toast("محتاجين إذن الميكروفون عشان البحث الصوتي يشتغل");
+        else if (e && e.error !== "aborted")
+          toast("مش سامعين كويس، جرّبي تاني أو اكتبي البحث");
+      };
+      rec.onend = function () {
+        listening = false; btn.classList.remove("listening");
+        btn.setAttribute("aria-label", "ابحثي بصوتك");
+      };
+      try { rec.start(); } catch (e) { toast("البحث الصوتي مش متاح دلوقتي"); }
+    });
+  }
+
   function recordRecent(id) {
     id = String(id);
     state.recent = [id].concat(state.recent.filter(function (x) { return x !== id; })).slice(0, 8);
@@ -136,7 +406,7 @@
     // غير كده بنقرا products.json. لو الاتنين فشلوا بنعرض رسالة واضحة.
     var sheetUrl = CFG.appsScriptUrl ? CFG.appsScriptUrl + "?action=products" : null;
     var tryJson = function () {
-      return fetch("products.json?v=21", { cache: "no-store" }).then(function (r) {
+      return fetch("products.json?v=22", { cache: "no-store" }).then(function (r) {
         if (!r.ok) throw new Error("products.json");
         return r.json();
       });
@@ -151,7 +421,7 @@
       // الصور الحقيقية محفوظة في ملفين منفصلين عشان حجم products.json
       var needImages = state.products.some(function (p) { return String(p.image || "").indexOf("img:") === 0; });
       if (!needImages) { renderAll(); return; }
-      Promise.all(["images1.json?v=21", "images2.json?v=21"].map(function (u) {
+      Promise.all(["images1.json?v=22", "images2.json?v=22"].map(function (u) {
         return fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
       })).then(function (parts) {
         var map = Object.assign({}, parts[0], parts[1]);
@@ -259,7 +529,7 @@
         (pct ? '<span class="discount' + (p.featured ? " discount-below" : "") + '">خصم ' + pct + "٪</span>" : "") +
         (productImages(p).length > 1 ? '<span class="photo-count">' + productImages(p).length + ' صور</span>' : "") +
         (avail ? "" : '<span class="soldout">نفد مؤقتًا</span>') +
-        favBtnHTML(p) +
+        favBtnHTML(p) + compareBtnHTML(p) +
       "</div>" +
       '<div class="body">' +
         '<span class="cat">' + esc(p.category || "") + "</span>" +
@@ -319,7 +589,7 @@
   }
   function renderAll() {
     startHeroShowcase(); renderChips(); renderFilters(); renderGrid(); renderCart();
-    renderCatCounts(); renderNew(); renderRecent(); maybeOpenDeepLink();
+    renderCatCounts(); renderNew(); renderRecent(); renderLookbook(); renderCompareBar(); maybeOpenDeepLink();
   }
   function productLink(id) {
     var base = location.origin && location.origin !== "null"
@@ -594,6 +864,7 @@
     }).join("");
     var extra = "";
     if (o.discount > 0) extra += '<div class="print-line"><span>خصم الكوبون' + (o.coupon ? " (" + esc(o.coupon.code) + ")" : "") + '</span><b>− ' + esc(money(o.discount)) + "</b></div>";
+    if (o.bundle && o.bundle.discount > 0) extra += '<div class="print-line"><span>' + esc(o.bundle.label || "خصم الحزمة") + " (" + esc(o.bundle.pieces) + ' قطع)</span><b>− ' + esc(money(o.bundle.discount)) + "</b></div>";
     if (o.giftWrap && o.giftWrap.selected) extra += '<div class="print-line"><span>تغليف هدية + كارت إهداء</span><b>' + esc(moneyOrFree(o.giftWrap.fee)) + "</b></div>" +
       (o.giftWrap.cardText ? '<p class="print-note">نص الكارت: ' + esc(o.giftWrap.cardText) + "</p>" : "");
     var dateText = "";
@@ -670,10 +941,22 @@
         : Number(coupon.value || 0);
       discount = Math.max(0, Math.min(discount, subtotal));
     }
+    /* عروض الحزم: معرفة في config.js (bundleOffers) — القائمة فاضية
+       افتراضيًا فمفيش خصم ولا عرض بيظهر غير لو محمد فعّل عرض فعلًا.
+       بيتطبق الأعلى خصمًا من العروض المنطبقة على عدد القطع. */
+    var pieces = state.cart.reduce(function (s, i) { return s + i.qty; }, 0);
+    var bundleOffer = null, bundleDiscount = 0;
+    (Array.isArray(CFG.bundleOffers) ? CFG.bundleOffers : []).forEach(function (o) {
+      if (!o || pieces < Number(o.minItems || 0) || !(Number(o.percent) > 0)) return;
+      var d = Math.round(subtotal * Number(o.percent) / 100);
+      if (d > bundleDiscount) { bundleDiscount = d; bundleOffer = o; }
+    });
+    bundleDiscount = Math.max(0, Math.min(bundleDiscount, subtotal - discount));
+    if (!bundleDiscount) bundleOffer = null;
     /* الشحن المجاني: مخفي تمامًا لو الحد صفر في config، وبيتحسب على
-       المجموع بعد خصم الكوبون. */
+       المجموع بعد خصم الكوبون والحزمة. */
     var threshold = Number(CFG.freeShippingThreshold || 0);
-    var net = subtotal - discount;
+    var net = subtotal - discount - bundleDiscount;
     var freeShipping = threshold > 0 && state.cart.length > 0 && net >= threshold;
     if (freeShipping) shipping = 0;
     var giftSelected = state.cart.length > 0 && $("giftWrap") && $("giftWrap").checked;
@@ -682,7 +965,8 @@
              coupon: discount > 0 ? coupon : null,
              freeShipping: freeShipping, freeShipThreshold: threshold, net: net,
              giftSelected: !!giftSelected, giftFee: giftFee,
-             total: subtotal - discount + shipping + giftFee };
+             pieces: pieces, bundleOffer: bundleOffer, bundleDiscount: bundleDiscount,
+             total: subtotal - discount - bundleDiscount + shipping + giftFee };
   }
   function renderCoupon(t) {
     var box = $("couponBox");
@@ -753,6 +1037,13 @@
     $("giftVal").textContent = moneyOrFree(t.giftFee);
     $("discountLine").classList.toggle("hidden", !(t.discount > 0));
     $("discountVal").textContent = "− " + money(t.discount);
+    $("bundleLine").classList.toggle("hidden", !(t.bundleDiscount > 0));
+    if (t.bundleDiscount > 0) {
+      $("bundleLabel").textContent = t.bundleOffer && t.bundleOffer.label
+        ? t.bundleOffer.label
+        : "خصم الحزمة (" + t.pieces + " قطع)";
+      $("bundleVal").textContent = "− " + money(t.bundleDiscount);
+    }
     $("subtotalVal").textContent = money(t.subtotal);
     $("shippingVal").textContent = state.cart.length ? moneyOrFree(t.shipping) : "—";
     $("totalVal").textContent = money(t.total);
@@ -801,6 +1092,12 @@
         ? { selected: true, fee: t.giftFee, cardText: $("giftCardText").value.trim() }
         : { selected: false, fee: 0, cardText: "" },
       discount: t.discount,
+      bundle: t.bundleOffer
+        ? { minItems: Number(t.bundleOffer.minItems || 0),
+            percent: Number(t.bundleOffer.percent || 0),
+            pieces: t.pieces, discount: t.bundleDiscount,
+            label: t.bundleOffer.label || "" }
+        : null,
       coupon: t.coupon ? { code: t.coupon.code, type: t.coupon.type,
                            value: Number(t.coupon.value || 0), discount: t.discount } : null,
       payment: "الدفع عند الاستلام",
@@ -822,6 +1119,8 @@
     lines.push("المجموع: " + money(order.subtotal));
     if (order.discount > 0)
       lines.push("خصم الكوبون " + (order.coupon ? order.coupon.code : "") + ": − " + money(order.discount));
+    if (order.bundle && order.bundle.discount > 0)
+      lines.push((order.bundle.label || "خصم الحزمة") + " (" + order.bundle.pieces + " قطع): − " + money(order.bundle.discount));
     if (order.giftWrap && order.giftWrap.selected) {
       lines.push("تغليف هدية + كارت إهداء: " + moneyOrFree(order.giftWrap.fee));
       if (order.giftWrap.cardText) lines.push("نص الكارت: " + order.giftWrap.cardText);
@@ -1017,6 +1316,8 @@
 
   /* ---------- ربط الأحداث ---------- */
   function init() {
+    initTheme();
+    initVoiceSearch();
     initStoreName();
     var gov = $("fGov");
     GOVERNORATES.forEach(function (g) {
@@ -1111,6 +1412,27 @@
     $("sizeModal").addEventListener("click", function (e) {
       if (e.target === $("sizeModal")) $("sizeModal").classList.add("hidden");
     });
+    $("sizeSuggestBtn").addEventListener("click", runSizeAssistant);
+    ["childAge", "childHeight"].forEach(function (id) {
+      $(id).addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); runSizeAssistant(); }
+      });
+    });
+    $("compareOpenBtn").addEventListener("click", function () {
+      if (compareProducts().length < 2) { toast("اختاري منتجين على الأقل للمقارنة"); return; }
+      renderCompareTable();
+      $("compareModal").classList.remove("hidden");
+    });
+    $("compareClearBtn").addEventListener("click", function () {
+      state.compare = []; saveJSON("clothing_compare", state.compare);
+      syncCompareUI(); toast("اتمسحت المقارنة");
+    });
+    $("compareModalClose").addEventListener("click", function () {
+      $("compareModal").classList.add("hidden");
+    });
+    $("compareModal").addEventListener("click", function (e) {
+      if (e.target === $("compareModal")) $("compareModal").classList.add("hidden");
+    });
     $("openCartBtn").addEventListener("click", openCart);
     Array.prototype.forEach.call(document.querySelectorAll("[data-cat-link]"), function (el) {
       el.addEventListener("click", function () {
@@ -1127,7 +1449,8 @@
     document.addEventListener("keydown", function (e) {
       var lbOpen = !$("lightbox").classList.contains("hidden");
       if (e.key === "Escape") {
-        if (!$("sizeModal").classList.contains("hidden")) $("sizeModal").classList.add("hidden");
+        if (!$("compareModal").classList.contains("hidden")) $("compareModal").classList.add("hidden");
+        else if (!$("sizeModal").classList.contains("hidden")) $("sizeModal").classList.add("hidden");
         else if (lbOpen) closeLightbox(); else closeSheets();
       }
       else if (lbOpen && e.key === "ArrowLeft") setGallery(state.galleryIndex + 1);
