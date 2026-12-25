@@ -630,3 +630,16 @@ html,body{overflow-x:hidden;max-width:100%}
 /* Hero logo badge fully inside the arch */
 .showcase-logo{top:30px;left:50%;right:auto;transform:translateX(-50%);width:134px;max-width:62%}
 @media(max-width:640px){.showcase-logo{top:24px;width:112px}}
+
+/* Hero showcase clean-up: no clutter over the photo */
+.showcase-logo{top:18px;left:auto;right:18px;transform:none;width:104px;max-width:40%;padding:5px 8px;border-radius:12px}
+.showcase-caption{inset-inline:20px;bottom:40px}
+.showcase-caption b{font-size:1.25rem}
+.showcase-dots{bottom:16px}
+@media(max-width:640px){
+  .hero-art{max-width:340px}
+  .showcase-logo{top:14px;right:14px;width:88px}
+  .showcase-caption{inset-inline:16px;bottom:38px}
+  .showcase-caption b{font-size:1.05rem}
+  .showcase-tag{font-size:.72rem}
+}
