@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=22">
+  <link rel="stylesheet" href="styles.css?v=23">
 </head>
 <body>
 
@@ -174,6 +174,49 @@
   </section>
 
   <!-- المنتجات -->
+  <section class="gift-finder" id="giftFinder" aria-label="مساعد اختيار هدية">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-eyebrow">مساعد الهدايا</p>
+        <h2>محتارة في هدية؟</h2>
+        <p class="section-sub">جاوبي على 3 أسئلة سريعة وهنقترح عليكي أنسب القطع من التشكيلة.</p>
+      </div>
+      <div class="gift-box-card">
+        <div class="gift-q">
+          <h3>الهدية لمين؟</h3>
+          <div class="gift-opts" data-gift-group="cat">
+            <button type="button" class="gift-opt" data-gift-val="بناتي">بناتي</button>
+            <button type="button" class="gift-opt" data-gift-val="أولادي">أولادي</button>
+            <button type="button" class="gift-opt" data-gift-val="أطفال">أطفال</button>
+            <button type="button" class="gift-opt on" data-gift-val="">أي حاجة</button>
+          </div>
+        </div>
+        <div class="gift-q">
+          <h3>العمر حوالي قد إيه؟</h3>
+          <div class="gift-opts" data-gift-group="age">
+            <button type="button" class="gift-opt" data-gift-val="baby">حتى سنتين</button>
+            <button type="button" class="gift-opt" data-gift-val="3-5">3 – 5 سنوات</button>
+            <button type="button" class="gift-opt" data-gift-val="6-8">6 – 8 سنوات</button>
+            <button type="button" class="gift-opt" data-gift-val="9-12">9 – 12 سنة</button>
+            <button type="button" class="gift-opt" data-gift-val="13+">13 سنة وطالع</button>
+            <button type="button" class="gift-opt on" data-gift-val="">أي عمر</button>
+          </div>
+        </div>
+        <div class="gift-q">
+          <h3>الميزانية؟</h3>
+          <div class="gift-opts" data-gift-group="budget">
+            <button type="button" class="gift-opt" data-gift-val="0-500">حتى 500 ج.م</button>
+            <button type="button" class="gift-opt" data-gift-val="500-800">500 – 800 ج.م</button>
+            <button type="button" class="gift-opt" data-gift-val="800-">أكثر من 800 ج.م</button>
+            <button type="button" class="gift-opt on" data-gift-val="">أي ميزانية</button>
+          </div>
+        </div>
+        <button type="button" class="primary gift-go" id="giftGoBtn">وريني الاقتراحات</button>
+        <div class="gift-results hidden" id="giftResults" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
   <section class="products" id="products">
     <div class="wrap">
       <div class="section-head">
@@ -336,6 +379,10 @@
       <span>توصيل لجميع المحافظات</span>
     </div>
   </div>
+  <div class="wrap footer-qr">
+    <img src="assets/qr-store.svg" alt="QR لفتح متجر Rokia Store" width="104" height="104" loading="lazy">
+    <p>امسحي الكود وافتحي المتجر<br><a href="https://is.gd/rokiastore" dir="ltr">is.gd/rokiastore</a></p>
+  </div>
   <div class="wrap footer-bottom"><span>Rokia Store</span> — جميع الحقوق محفوظة</div>
 </footer>
 
@@ -414,12 +461,16 @@
     <button class="close-x" type="button" data-close aria-label="اقفل">✕</button>
   </div>
 
+  <button type="button" class="secondary reorder-btn hidden" id="reorderBtn">اطلبي نفس طلبك اللي فات</button>
+
   <div id="cartEmpty" class="empty hidden">
     سلة الشراء فارغة حاليًا.<br>تصفحي التشكيلة واختاري ما يناسب أطفالك.
   </div>
 
   <div id="cartContent">
     <div id="cartItems"></div>
+
+    <button type="button" class="secondary share-cart-btn" id="shareCartBtn">شاركي السلة برابط</button>
 
     <div class="free-ship hidden" id="freeShipBox">
       <p class="free-ship-text" id="freeShipText"></p>
@@ -464,6 +515,7 @@
         <div class="field">
           <label for="fGov">المحافظة *</label>
           <select id="fGov"><option value="">اختار المحافظة</option></select>
+          <p class="delivery-note" id="deliveryNote">مدة التوصيل تتأكد بالتليفون</p>
           <div class="err">اختار المحافظة</div>
         </div>
         <div class="field">
@@ -604,7 +656,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <section class="print-order" id="printOrder" aria-hidden="true"></section>
 
-<script src="config.js?v=22"></script>
-<script src="app.js?v=22"></script>
+<script src="config.js?v=23"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>

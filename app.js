@@ -406,7 +406,7 @@
     // غير كده بنقرا products.json. لو الاتنين فشلوا بنعرض رسالة واضحة.
     var sheetUrl = CFG.appsScriptUrl ? CFG.appsScriptUrl + "?action=products" : null;
     var tryJson = function () {
-      return fetch("products.json?v=22", { cache: "no-store" }).then(function (r) {
+      return fetch("products.json?v=23", { cache: "no-store" }).then(function (r) {
         if (!r.ok) throw new Error("products.json");
         return r.json();
       });
@@ -421,7 +421,7 @@
       // الصور الحقيقية محفوظة في ملفين منفصلين عشان حجم products.json
       var needImages = state.products.some(function (p) { return String(p.image || "").indexOf("img:") === 0; });
       if (!needImages) { renderAll(); return; }
-      Promise.all(["images1.json?v=22", "images2.json?v=22"].map(function (u) {
+      Promise.all(["images1.json?v=23", "images2.json?v=23"].map(function (u) {
         return fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
       })).then(function (parts) {
         var map = Object.assign({}, parts[0], parts[1]);
@@ -589,7 +589,7 @@
   }
   function renderAll() {
     startHeroShowcase(); renderChips(); renderFilters(); renderGrid(); renderCart();
-    renderCatCounts(); renderNew(); renderRecent(); renderLookbook(); renderCompareBar(); maybeOpenDeepLink();
+    renderCatCounts(); renderNew(); renderRecent(); renderLookbook(); renderCompareBar(); maybeOpenDeepLink(); maybeRestoreSharedCart();
   }
   function productLink(id) {
     var base = location.origin && location.origin !== "null"
@@ -1048,6 +1048,8 @@
     $("shippingVal").textContent = state.cart.length ? moneyOrFree(t.shipping) : "—";
     $("totalVal").textContent = money(t.total);
     $("whatsappOrderBtn").classList.toggle("hidden", !CFG.whatsappNumber);
+    renderDeliveryNote();
+    syncReorderBtn();
   }
   function openCart() {
     $("orderSuccess").classList.add("hidden");
@@ -1215,7 +1217,11 @@
     orders.unshift({
       code: code, phone: order.customer.phone, name: order.customer.name,
       status: "received", total: order.total, createdAt: order.createdAt,
-      items: order.items.map(function (i) { return i.name + " × " + i.qty; })
+      items: order.items.map(function (i) { return i.name + " × " + i.qty; }),
+      itemsDetail: order.items.map(function (i) {
+        return { id: i.id, name: i.name, size: i.size, color: i.color,
+                 qty: i.qty, price: i.price };
+      })
     });
     saveJSON("clothing_orders", orders.slice(0, 50));
     $("trackCode").value = code;
@@ -1312,6 +1318,206 @@
     } else {
       finishOrder(saveLocalPreview(order), true, order);
     }
+  }
+
+
+  /* ---------- مدة التوصيل التقديرية ----------
+     المدد معرفة في config.js (deliveryDays) وفاضية افتراضيًا،
+     وساعتها بيظهر «مدة التوصيل تتأكد بالتليفون» بس — من غير أي مدة مخترعة. */
+  function renderDeliveryNote() {
+    var note = $("deliveryNote"); if (!note) return;
+    var gov = $("fGov") ? $("fGov").value : "";
+    var days = (CFG.deliveryDays && gov) ? String(CFG.deliveryDays[gov] || "").trim() : "";
+    note.textContent = days
+      ? "مدة التوصيل التقديرية لـ" + gov + ": " + days + " — وهنأكدها معاكي بالتليفون قبل الشحن"
+      : "مدة التوصيل تتأكد بالتليفون";
+  }
+
+  /* ---------- مشاركة السلة برابط ----------
+     الرابط فيه محتويات السلة (?cart=...) وفتحه بيعيد بناءها
+     بأسعار وصور المنتجات الحالية من المتجر نفسه. */
+  function encodeCartParam() {
+    var data = state.cart.map(function (i) {
+      return { id: i.id, size: i.size || "", color: i.color || "", qty: i.qty };
+    });
+    return btoa(unescape(encodeURIComponent(JSON.stringify(data))))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function decodeCartParam(raw) {
+    var b64 = String(raw || "").replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    return JSON.parse(decodeURIComponent(escape(atob(b64))));
+  }
+  function cartFromItems(items) {
+    var out = [];
+    (Array.isArray(items) ? items : []).forEach(function (i) {
+      var p = state.products.filter(function (x) { return String(x.id) === String(i.id); })[0];
+      if (!p || !isAvailable(p)) return;
+      var sizes = (p.sizes || []).map(String), colors = (p.colors || []).map(String);
+      var size = sizes.indexOf(String(i.size || "")) !== -1 ? String(i.size) : (sizes[0] || "");
+      var color = colors.indexOf(String(i.color || "")) !== -1 ? String(i.color) : (colors[0] || "");
+      var qty = Math.max(1, Math.min(99, Number(i.qty) || 1));
+      if (p.stock != null && Number(p.stock) > 0) qty = Math.min(qty, Number(p.stock));
+      var item = { id: p.id, name: p.name, price: Number(p.price), image: p.image || "",
+                   size: size, color: color, qty: qty };
+      var found = out.filter(function (x) { return cartKey(x) === cartKey(item); })[0];
+      if (found) found.qty += qty; else out.push(item);
+    });
+    return out;
+  }
+  function shareCart() {
+    if (!state.cart.length) { toast("السلة فاضية"); return; }
+    var base = location.origin && location.origin !== "null"
+      ? location.origin + location.pathname
+      : location.href.split(/[?#]/)[0];
+    var url = base + "?cart=" + encodeCartParam();
+    var done = function () { toast("اتنسخ رابط السلة، ابعتيه للي تحبي"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { copyFallback(url, done); });
+    } else copyFallback(url, done);
+  }
+  function copyFallback(text, done) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { toast("انسخي الرابط من شريط العنوان بعد ما يظهر"); }
+    document.body.removeChild(ta);
+  }
+  var sharedCartDone = false;
+  function maybeRestoreSharedCart() {
+    if (sharedCartDone || !state.products.length) return;
+    sharedCartDone = true;
+    var raw = null;
+    try { raw = new URLSearchParams(location.search).get("cart"); } catch (e) {}
+    if (!raw) return;
+    try {
+      var items = cartFromItems(decodeCartParam(raw));
+      if (items.length) {
+        state.cart = items;
+        saveJSON("clothing_cart", state.cart);
+        renderCart();
+        toast("رجعنا لك السلة اللي اتبعتت لك في الرابط");
+        setTimeout(openCart, 400);
+      }
+    } catch (e) {}
+    try {
+      var u = new URL(location.href);
+      u.searchParams.delete("cart");
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    } catch (e) {}
+  }
+
+  /* ---------- إعادة الطلب ----------
+     بيظهر لو فيه طلب سابق محفوظ على نفس الجهاز، وبيعبد منتجاته
+     للسلة بأسعارها الحالية. */
+  function lastOrderItems() {
+    var orders = loadJSON("clothing_orders", []);
+    if (orders.length && Array.isArray(orders[0].itemsDetail) && orders[0].itemsDetail.length)
+      return orders[0].itemsDetail;
+    var preview = loadJSON("clothing_orders_preview", []);
+    if (preview.length && Array.isArray(preview[preview.length - 1].items))
+      return preview[preview.length - 1].items;
+    return null;
+  }
+  function syncReorderBtn() {
+    var btn = $("reorderBtn"); if (!btn) return;
+    var successVisible = !$("orderSuccess").classList.contains("hidden");
+    btn.classList.toggle("hidden", successVisible || !lastOrderItems());
+  }
+  function reorderLast() {
+    var items = lastOrderItems();
+    if (!items) { toast("مفيش طلب سابق على الجهاز ده"); return; }
+    if (!state.products.length) { toast("استني لحظة لحد ما المنتجات تتحمل"); return; }
+    var restored = cartFromItems(items);
+    if (!restored.length) { toast("منتجات طلبك اللي فات مش متاحة دلوقتي"); return; }
+    restored.forEach(function (item) {
+      var found = state.cart.filter(function (x) { return cartKey(x) === cartKey(item); })[0];
+      if (found) found.qty += item.qty; else state.cart.push(item);
+    });
+    saveJSON("clothing_cart", state.cart);
+    renderCart();
+    toast("ضفنا منتجات طلبك اللي فات للسلة");
+  }
+
+  /* ---------- مساعد اختيار هدية ---------- */
+  var giftSel = { cat: "", age: "", budget: "" };
+  var GIFT_AGE_SIZES = {
+    "baby": ["6m", "12m", "18m", "24m", "2", "3"],
+    "3-5": ["3", "4", "5", "6"],
+    "6-8": ["6", "8"],
+    "9-12": ["10", "12"],
+    "13+": ["14", "16", "18", "20"]
+  };
+  function giftSuggestions() {
+    var sizes = GIFT_AGE_SIZES[giftSel.age] || null;
+    var scored = state.products.filter(isAvailable).map(function (p) {
+      var score = 0;
+      if (giftSel.cat) {
+        if (p.category === giftSel.cat) score += 3;
+        else if (p.category === "أطفال" && giftSel.cat !== "أطفال") score += 1;
+        else return null;
+      }
+      if (sizes) {
+        var ps = (p.sizes || []).map(String);
+        if (!ps.length) score += 0;
+        else if (ps.some(function (s) { return sizes.indexOf(s) !== -1; })) score += 3;
+        else return null;
+      }
+      if (giftSel.budget) {
+        var price = Number(p.price);
+        if (!(price > 0)) return null;
+        var parts = giftSel.budget.split("-");
+        var lo = Number(parts[0] || 0), hi = parts[1] ? Number(parts[1]) : Infinity;
+        if (price < lo || price > hi) return null;
+        score += 2;
+      }
+      if (p.featured) score += 1;
+      return { p: p, score: score };
+    }).filter(Boolean);
+    scored.sort(function (a, b) {
+      return b.score - a.score || (Number(a.p.price) || 1e9) - (Number(b.p.price) || 1e9);
+    });
+    return scored.slice(0, 8).map(function (x) { return x.p; });
+  }
+  function renderGiftResults() {
+    var box = $("giftResults"); if (!box) return;
+    box.classList.remove("hidden");
+    if (!state.products.length) {
+      box.innerHTML = '<p class="gift-empty">استني لحظة لحد ما المنتجات تتحمل وجرّبي تاني.</p>';
+      return;
+    }
+    var items = giftSuggestions();
+    if (!items.length) {
+      box.innerHTML = '<p class="gift-empty">مفيش قطعة مطابقة للاختيارات دي دلوقتي، ' +
+        'جرّبي توسعي الميزانية أو العمر شوية.</p>';
+      return;
+    }
+    box.innerHTML = '<h3 class="gift-results-title">اقتراحاتنا ليكي</h3><div class="gift-grid">' +
+      items.map(function (p) {
+        return '<article class="recent-card gift-card">' + favBtnHTML(p, "fav-sm") +
+          '<div class="recent-thumb" data-open="' + esc(p.id) + '">' +
+          '<img src="' + esc(p.image || "assets/placeholder.svg") + '" alt="' + esc(p.name) +
+          '" loading="lazy" onerror="this.src=\'assets/placeholder.svg\'"></div>' +
+          '<h3 data-open="' + esc(p.id) + '">' + esc(p.name) + "</h3>" +
+          '<span class="recent-price">' + money(p.price) + "</span></article>";
+      }).join("") + "</div>";
+    bindCards(box);
+  }
+  function initGiftFinder() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-gift-group]"), function (group) {
+      var key = group.dataset.giftGroup;
+      Array.prototype.forEach.call(group.querySelectorAll(".gift-opt"), function (btn) {
+        btn.addEventListener("click", function () {
+          giftSel[key] = btn.dataset.giftVal;
+          Array.prototype.forEach.call(group.querySelectorAll(".gift-opt"), function (b) {
+            b.classList.toggle("on", b === btn);
+          });
+        });
+      });
+    });
+    var go = $("giftGoBtn");
+    if (go) go.addEventListener("click", renderGiftResults);
   }
 
   /* ---------- ربط الأحداث ---------- */
@@ -1505,6 +1711,9 @@
       localStorage.removeItem("clothing_products_preview");
       location.reload();
     });
+    $("shareCartBtn").addEventListener("click", shareCart);
+    $("reorderBtn").addEventListener("click", reorderLast);
+    initGiftFinder();
     loadProducts();
     renderCart();
   }
