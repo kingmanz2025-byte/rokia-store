@@ -56,7 +56,7 @@
     // غير كده بنقرا products.json. لو الاتنين فشلوا بنعرض رسالة واضحة.
     var sheetUrl = CFG.appsScriptUrl ? CFG.appsScriptUrl + "?action=products" : null;
     var tryJson = function () {
-      return fetch("products.json?v=10", { cache: "no-store" }).then(function (r) {
+      return fetch("products.json?v=11", { cache: "no-store" }).then(function (r) {
         if (!r.ok) throw new Error("products.json");
         return r.json();
       });
