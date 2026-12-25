@@ -120,10 +120,12 @@
       '<div class="body">' +
         '<span class="cat">' + esc(p.category || "") + "</span>" +
         '<h3 data-open="' + esc(p.id) + '">' + esc(p.name) + "</h3>" +
+        (p.sizes && p.sizes.length
+          ? '<div class="sizes">المقاسات: <b>' + esc(p.sizes.join(" · ")) + "</b></div>" : "") +
         '<div class="price-row"><span class="price">' + money(p.price) + "</span>" +
         (pct ? '<span class="old-price">' + money(p.oldPrice) + "</span>" : "") + "</div>" +
         '<button type="button" class="add-btn" data-open="' + esc(p.id) + '"' + (avail ? "" : " disabled") + ">" +
-          (avail ? "اختار المقاس واللون" : "غير متاح حاليًا") + "</button>" +
+          (avail ? "اختيار المقاس" : "غير متاح حاليًا") + "</button>" +
       "</div></article>";
   }
 
@@ -131,12 +133,18 @@
     var list = visibleProducts();
     $("productGrid").innerHTML = list.length
       ? list.map(cardHTML).join("")
-      : '<div class="empty">مفيش منتجات مطابقة لبحثك. جرّب كلمة تانية أو قسم تاني.</div>';
+      : '<div class="empty">لا توجد منتجات مطابقة لبحثك حاليًا.<br>جرّبي كلمة أخرى أو تصفحي قسمًا مختلفًا.</div>';
     Array.prototype.forEach.call(document.querySelectorAll("[data-open]"), function (el) {
       el.addEventListener("click", function () { openProduct(el.dataset.open); });
     });
   }
-  function renderAll() { renderChips(); renderGrid(); renderCart(); }
+  function renderCatCounts() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cat-count]"), function (el) {
+      var n = state.products.filter(function (p) { return p.category === el.dataset.catCount; }).length;
+      el.textContent = n ? n + " منتج" : "";
+    });
+  }
+  function renderAll() { renderChips(); renderGrid(); renderCart(); renderCatCounts(); }
 
   /* ---------- تفاصيل المنتج ---------- */
   function openSheet(id) {
@@ -180,8 +188,8 @@
     $("detailDesc").textContent = p.description || "";
     var stockEl = $("detailStock"), avail = isAvailable(p);
     if (!avail) { stockEl.textContent = "غير متاح حاليًا"; stockEl.className = "stock-note low"; }
-    else if (p.stock != null && Number(p.stock) <= 5) { stockEl.textContent = "فاضل " + p.stock + " بس — الحق اطلب"; stockEl.className = "stock-note low"; }
-    else { stockEl.textContent = "متاح — الدفع عند الاستلام"; stockEl.className = "stock-note"; }
+    else if (p.stock != null && Number(p.stock) <= 5) { stockEl.textContent = "كمية محدودة — متبقٍ " + p.stock + " فقط"; stockEl.className = "stock-note low"; }
+    else { stockEl.textContent = "متاح للطلب — الدفع عند الاستلام"; stockEl.className = "stock-note"; }
     $("sizeBlock").classList.toggle("hidden", !(p.sizes && p.sizes.length));
     $("colorBlock").classList.toggle("hidden", !(p.colors && p.colors.length));
     var draw = function () {
@@ -191,7 +199,7 @@
     };
     draw();
     $("addToCartBtn").disabled = !avail;
-    $("addToCartBtn").textContent = avail ? "حط في السلة — " + money(p.price) : "غير متاح حاليًا";
+    $("addToCartBtn").textContent = avail ? "أضيفي إلى السلة — " + money(p.price) : "غير متاح حاليًا";
     openSheet("productSheet");
   }
 
@@ -205,7 +213,7 @@
     if (found) found.qty += item.qty; else state.cart.push(item);
     saveJSON("clothing_cart", state.cart);
     closeSheets(); renderCart();
-    toast("اتحط في السلة ✅");
+    toast("تمت الإضافة إلى سلة الشراء");
     setTimeout(function () { openCart(); }, 350);
   }
   function cartTotals() {
@@ -331,7 +339,7 @@
         "الموقع لسه مش مربوط باستقبال طلبات حقيقية (رابط Apps Script ورقم الواتساب فاضيين في config.js)، " +
         "فالطلب ده اتحفظ محليًا للمعاينة بس ومحدش هيكلمك. الربط الحقيقي خطواته في ملف README.");
     } else {
-      showSuccess("وصلنا طلبك! ✅",
+      showSuccess("وصلنا طلبك، شكرًا لك",
         "رقم طلبك: " + orderNumber + " — هنكلمك قريب نأكد الطلب قبل الشحن، والدفع كاش عند الاستلام.", "");
     }
   }
@@ -357,12 +365,12 @@
         body: JSON.stringify(order)
       }).then(function (r) { return r.json(); })
         .then(function (res) {
-          btn.disabled = false; btn.textContent = "ابعت الطلب";
+          btn.disabled = false; btn.textContent = "تأكيد الطلب";
           if (res && res.ok) finishOrder(res.orderNumber || "—", false);
           else toast("حصلت مشكلة في إرسال الطلب، جرّب تاني أو ابعته واتساب");
         })
         .catch(function () {
-          btn.disabled = false; btn.textContent = "ابعت الطلب";
+          btn.disabled = false; btn.textContent = "تأكيد الطلب";
           toast("مش قادرين نوصل بالسيرفر، اتأكد من النت وجرّب تاني");
         });
     } else if (CFG.whatsappNumber) {
@@ -386,6 +394,14 @@
     $("searchInput").addEventListener("input", function (e) { state.search = e.target.value; renderGrid(); });
     $("sortSelect").addEventListener("change", function (e) { state.sort = e.target.value; renderGrid(); });
     $("openCartBtn").addEventListener("click", openCart);
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cat-link]"), function (el) {
+      el.addEventListener("click", function () {
+        state.category = el.dataset.catLink;
+        renderAll();
+        var target = $("products");
+        if (target) target.scrollIntoView({ behavior: "smooth" });
+      });
+    });
     $("overlay").addEventListener("click", closeSheets);
     Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function (b) {
       b.addEventListener("click", closeSheets);
