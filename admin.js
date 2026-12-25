@@ -68,7 +68,7 @@
       '<img src="' + esc(p.image) + '" alt="" onerror="this.src=\'assets/placeholder.svg\'">' +
       (p.featured ? '<span class="featured-badge">مميز</span>' : "") +
       (pct ? '<span class="discount' + (p.featured ? " discount-below" : "") + '">خصم ' + pct + "٪</span>" : "") +
-      (avail ? "" : '<span class="soldout">خلص من المخزون</span>') +
+      (avail ? "" : '<span class="soldout">نفد مؤقتًا</span>') +
       '</div><div class="body"><span class="cat">' + esc(p.category || "القسم") + "</span>" +
       "<h3>" + esc(p.name || "اسم المنتج") + "</h3>" +
       '<div class="price-row"><span class="price">' + money(p.price) + "</span>" +

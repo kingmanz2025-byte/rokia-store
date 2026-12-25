@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body>
 
@@ -179,10 +179,13 @@
 
       <div class="toolbar" aria-label="البحث والفلاتر">
         <div class="search-row">
-          <label class="search-box">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-            <input class="search" id="searchInput" type="search" placeholder="ابحثي عن منتج… مثال: سوت بناتي" aria-label="ابحثي عن منتج">
-          </label>
+          <div class="search-wrap">
+            <label class="search-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+              <input class="search" id="searchInput" type="search" placeholder="ابحثي عن منتج… مثال: سوت بناتي" aria-label="ابحثي عن منتج" autocomplete="off" aria-autocomplete="list" aria-controls="searchSuggestions" aria-expanded="false">
+            </label>
+            <div class="search-suggestions hidden" id="searchSuggestions" role="listbox" aria-label="اقتراحات البحث"></div>
+          </div>
           <select id="sortSelect" aria-label="ترتيب المنتجات">
             <option value="default">الترتيب: الافتراضي</option>
             <option value="price-asc">السعر: من الأقل</option>
@@ -308,6 +311,7 @@
       <h3>طريقة الطلب</h3>
       <a href="#how">خطوات الطلب</a>
       <a href="#products">تصفح المنتجات</a>
+      <button type="button" class="footer-size-guide" id="footerSizeGuideBtn">دليل المقاسات</button>
       <span>الدفع كاش عند الاستلام</span>
       <span>توصيل لجميع المحافظات</span>
     </div>
@@ -355,7 +359,7 @@
   <div id="sizeBlock">
     <div class="opt-label-row">
       <div class="opt-label">المقاس</div>
-      <button type="button" class="size-guide-btn" id="sizeGuideBtn">دليل المقاسات</button>
+      <button type="button" class="size-guide-btn" id="sizeGuideBtn" aria-label="افتحي دليل المقاسات"><span aria-hidden="true">📏</span> دليل المقاسات</button>
     </div>
     <div class="opts" id="sizeOpts"></div>
   </div>
@@ -372,6 +376,7 @@
   </div>
 
   <button class="primary" id="addToCartBtn" type="button">أضيفي إلى السلة</button>
+  <button class="secondary notify-btn hidden" id="notifyBtn" type="button">نبهني لما يتوفر</button>
   <button class="secondary wa-detail hidden" id="detailWhatsappBtn" type="button">اطلبي واتساب</button>
   <p class="sheet-note">الدفع عند الاستلام — هنكلمك نأكد الطلب والمقاس قبل الشحن.</p>
    </div>
@@ -483,6 +488,7 @@
     <h3 id="successTitle">وصلنا طلبك</h3>
     <p id="successText"></p>
     <div class="test-note hidden" id="testNote"></div>
+    <button class="secondary" type="button" id="printOrderBtn">اطبعي/احفظي ملخص الطلب</button>
     <button class="secondary" type="button" id="successTrackBtn">تتبعي حالة طلبك</button>
     <button class="primary" type="button" data-close>متابعة التسوق</button>
   </div>
@@ -542,8 +548,9 @@
 </button>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<section class="print-order" id="printOrder" aria-hidden="true"></section>
 
-<script src="config.js?v=20"></script>
-<script src="app.js?v=20"></script>
+<script src="config.js?v=21"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>

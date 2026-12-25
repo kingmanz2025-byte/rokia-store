@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /rokia-store/admin.html
+
+Sitemap: https://kingmanz2025-byte.github.io/rokia-store/sitemap.xml
