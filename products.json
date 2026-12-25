@@ -498,20 +498,26 @@
   "category": "بناتي",
   "price": 570,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:ccd410fb3065",
   "sizes": [
    "4",
    "6",
    "8",
    "10"
   ],
-  "colors": [],
+  "colors": [
+   "مستردة",
+   "أبيض"
+  ],
   "stock": null,
   "available": true,
-  "description": "طقم بناتي 3 قطع تريكو من تشكيلة بناتي في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: تريكو مصوف. المقاسات المتاحة: 4، 6، 8، 10. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "طقم بناتي تريكو 3 قطع: صديري مستردة بورود صغيرة، وبلوزة بيضاء، وبنطلون واسع. مقاسات 4 و6 و8 و10.",
   "material": "تريكو مصوف",
   "wholesale": true,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1834072264520896/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1834072264520896/",
+  "images": [
+   "img:ccd410fb3065"
+  ]
  },
  {
   "id": "rokia-1834071067854349",
@@ -520,20 +526,26 @@
   "category": "أطفال",
   "price": 570,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:fd8bbc3e8a9a",
   "sizes": [
    "4",
    "6",
    "8",
    "10"
   ],
-  "colors": [],
+  "colors": [
+   "كريمي",
+   "بني"
+  ],
   "stock": null,
   "available": true,
-  "description": "طقم كابلز بناتي وأولادي قطعتين من تشكيلة أطفال في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: تريكو مصوف مستورد. المقاسات المتاحة: 4، 6، 8، 10. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "طقم تريكو كريمي بياقة بنية وبنطلون واسع، ستايل يناسب البنات والأولاد. مقاسات 4 و6 و8 و10.",
   "material": "تريكو مصوف مستورد",
   "wholesale": true,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1834071067854349/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1834071067854349/",
+  "images": [
+   "img:fd8bbc3e8a9a"
+  ]
  },
  {
   "id": "rokia-115",
@@ -734,20 +746,26 @@
   "category": "بناتي",
   "price": 1050,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:1589f1fcda4d",
   "sizes": [
    "12",
    "14",
    "16",
    "18"
   ],
-  "colors": [],
+  "colors": [
+   "أسود",
+   "أبيض"
+  ],
   "stock": null,
   "available": true,
-  "description": "موديل بناتي خروج مطبوع من تشكيلة بناتي في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: طباعة وتطريز. المقاسات المتاحة: 12، 14، 16، 18. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "طقم بناتي محير أسود مطبوع برسومات كرتونية وكتابات، سويت شيرت واسع وبنطلون وايد ليج. مقاسات 12 و14 و16 و18.",
   "material": "طباعة وتطريز",
   "wholesale": false,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1833293661265423/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1833293661265423/",
+  "images": [
+   "img:1589f1fcda4d"
+  ]
  },
  {
   "id": "rokia-3017",
@@ -839,23 +857,26 @@
   "category": "بناتي",
   "price": 730,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:deb5627b5b2e",
   "sizes": [
    "10",
    "12",
    "14"
   ],
   "colors": [
-   "أحمر",
-   "بني",
-   "كشمير"
+   "كريمي",
+   "أزرق",
+   "بني"
   ],
   "stock": null,
   "available": true,
-  "description": "سوت بناتي خروج 3 قطع من تشكيلة بناتي في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: ميلتون قطن وجينز وتيشيرت سمر. المقاسات المتاحة: 10، 12، 14. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "سوت بناتي محير 3 قطع: جاكيت فرو كريمي بأكمام زرقاء، وتيشيرت أبيض، وبنطلون بني واسع بخطوط جانبية. مقاسات 10 و12 و14 و16.",
   "material": "ميلتون قطن وجينز وتيشيرت سمر",
   "wholesale": false,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1833055794622543/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1833055794622543/",
+  "images": [
+   "img:deb5627b5b2e"
+  ]
  },
  {
   "id": "rokia-f-922",
@@ -864,24 +885,26 @@
   "category": "بناتي",
   "price": 650,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:2eee9ccf49b3",
   "sizes": [
    "8",
    "10",
    "12"
   ],
   "colors": [
+   "كريمي",
    "زيتي",
-   "نبيتي",
-   "بني",
-   "بيج"
+   "جينز"
   ],
   "stock": null,
   "available": true,
-  "description": "طقم بناتي 3 قطع تريكو من تشكيلة بناتي في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: تريكو. المقاسات المتاحة: 8، 10، 12. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "طقم بناتي محير: بلوزة كريمي وزيتي بأكمام جينز، وبنطلون زيتي واسع. مقاسات 12 و14 و16 و18 و20.",
   "material": "تريكو",
   "wholesale": false,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1833054771289312/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1833054771289312/",
+  "images": [
+   "img:2eee9ccf49b3"
+  ]
  },
  {
   "id": "rokia-3522",
@@ -918,20 +941,26 @@
   "category": "بناتي",
   "price": 1000,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:f3cb525819a9",
   "sizes": [
    "12",
    "14",
    "16",
    "18"
   ],
-  "colors": [],
+  "colors": [
+   "أخضر",
+   "أبيض"
+  ],
   "stock": null,
   "available": true,
-  "description": "طقم بناتي محير 3 قطع من تشكيلة بناتي في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: ميلتون قطن. المقاسات المتاحة: 12، 14، 16، 18. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "طقم بناتي محير أخضر 3 قطع: هودي بسوستة برسمة كرتونية على الكم، وتيشيرت أبيض، وبنطلون واسع، ومعاه شنطة بنفس الرسمة في الصورة. مقاسات 12 و14 و16 و18.",
   "material": "ميلتون قطن",
   "wholesale": true,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831942101400579/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831942101400579/",
+  "images": [
+   "img:f3cb525819a9"
+  ]
  },
  {
   "id": "rokia-al-842",
@@ -940,24 +969,24 @@
   "category": "بناتي",
   "price": 900,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:e47eed24f8a2",
   "sizes": [
    "6",
    "10",
    "12"
   ],
   "colors": [
-   "رصاصي",
-   "بيج",
-   "هافان",
-   "نبيتي"
+   "رمادي"
   ],
   "stock": null,
   "available": true,
-  "description": "طقم خروج بناتي 5 قطع من تشكيلة بناتي في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: بالطو جوخ ودريس ريب شتوي وشنطة وحزام. المقاسات المتاحة: 6، 10، 12. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "طقم بناتي خروج رمادي: فستان تريكو برقبة عالية، وبالطو طويل بأكمام فرو، وشنطة فرو وبوت فرو في الصورة. مقاسات 6 و8 و10 و12.",
   "material": "بالطو جوخ ودريس ريب شتوي وشنطة وحزام",
   "wholesale": false,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831941594733963/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831941594733963/",
+  "images": [
+   "img:e47eed24f8a2"
+  ]
  },
  {
   "id": "rokia-fr-1533",
@@ -1021,19 +1050,25 @@
   "category": "بناتي",
   "price": 400,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:aa43d0d35870",
   "sizes": [
    "2",
    "4",
    "6"
   ],
-  "colors": [],
+  "colors": [
+   "أصفر",
+   "جينز"
+  ],
   "stock": null,
   "available": true,
-  "description": "موديل بناتي جينز من تشكيلة بناتي في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: ميلتون لايت وبنطلون جينز. المقاسات المتاحة: 2، 4، 6. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "طقم بناتي: سويت شيرت أصفر برسمة فيونكة ودبدوب، وبنطلون جينز واسع مطرز برسومات صغيرة. مقاسات 2 و4 و6.",
   "material": "ميلتون لايت وبنطلون جينز",
   "wholesale": false,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831682248093231/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831682248093231/",
+  "images": [
+   "img:aa43d0d35870"
+  ]
  },
  {
   "id": "rokia-jj-1536",
@@ -1042,20 +1077,26 @@
   "category": "أطفال",
   "price": 620,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:b1219358ca52",
   "sizes": [
    "6",
    "8",
    "10",
    "12"
   ],
-  "colors": [],
+  "colors": [
+   "بينك",
+   "رمادي"
+  ],
   "stock": null,
   "available": true,
-  "description": "ترنج شتوي ميلتون من تشكيلة أطفال في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: ميلتون قطن محجر. المقاسات المتاحة: 6، 8، 10، 12. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "ترنج بناتي شتوي ميلتون برسمة بنت، سويت شيرت وبنطلون. متوفر في الصورة بلونين: بينك ورمادي.",
   "material": "ميلتون قطن محجر",
   "wholesale": false,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831681611426628/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831681611426628/",
+  "images": [
+   "img:b1219358ca52"
+  ]
  },
  {
   "id": "rokia-jj-1537",
@@ -1064,20 +1105,26 @@
   "category": "أطفال",
   "price": 1000,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:7746f06e1fd0",
   "sizes": [
    "8",
    "10",
    "12",
    "14"
   ],
-  "colors": [],
+  "colors": [
+   "كريمي",
+   "جينز"
+  ],
   "stock": null,
   "available": true,
-  "description": "طقم 3 قطع بجاكيت فرو من تشكيلة أطفال في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: جاكيت فرو وسويدي وبنطلون جينز وبدي قطيفة. المقاسات المتاحة: 8، 10، 12، 14. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "طقم بناتي 3 قطع: جاكيت فرو كريمي بحزام، وتيشيرت أبيض، وبنطلون جينز واسع، وشنطة وردة في الصورة.",
   "material": "جاكيت فرو وسويدي وبنطلون جينز وبدي قطيفة",
   "wholesale": false,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831680464760076/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831680464760076/",
+  "images": [
+   "img:7746f06e1fd0"
+  ]
  },
  {
   "id": "rokia-790",
@@ -1086,21 +1133,24 @@
   "category": "بناتي",
   "price": 750,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:d4c317cd12d5",
   "sizes": [
    "10",
    "12"
   ],
   "colors": [
-   "بمبي",
-   "فوشيا"
+   "أحمر",
+   "جينز"
   ],
   "stock": null,
   "available": true,
-  "description": "موديل بناتي قطعتين من تشكيلة بناتي في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: بنطلون جينز وسويت شيرت ميلتون إسفنجي. المقاسات المتاحة: 10، 12. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "طقم بناتي قطعتين: هودي أحمر مطبوع بقلب وكلمة، وبنطلون جينز واسع بجيوب ونفس الطبعة.",
   "material": "بنطلون جينز وسويت شيرت ميلتون إسفنجي",
   "wholesale": false,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831114724816650/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831114724816650/",
+  "images": [
+   "img:d4c317cd12d5"
+  ]
  },
  {
   "id": "rokia-618",
@@ -1161,22 +1211,23 @@
   "category": "أطفال",
   "price": 355,
   "oldPrice": null,
-  "image": "assets/placeholder-rokia.svg",
+  "image": "img:2a202f4b83ed",
   "sizes": [
    "6",
    "12"
   ],
   "colors": [
-   "أسود",
-   "زيتي",
-   "رصاصي"
+   "رمادي"
   ],
   "stock": null,
   "available": true,
-  "description": "سالوبت وتر بروف مبطن فرو من تشكيلة أطفال في Rokia Store، اختيار عملي وأنيق للخروجات والمناسبات. الخامة: وتر بروف مبطن فرو. المقاسات المتاحة: 6، 12. هنكلمك نأكد المقاس والتوفر قبل الشحن، والدفع كاش عند الاستلام.",
+  "description": "سالوبت أطفال رمادي وتر بروف مبطن فرو بكابيشو وسوستة وخطوط بيضاء على الكم. مقاسات 6 و12 و18 و24 شهر.",
   "material": "وتر بروف مبطن فرو",
   "wholesale": true,
-  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831112424816880/"
+  "source_url": "https://facebook.com/groups/1830642714863851/permalink/1831112424816880/",
+  "images": [
+   "img:2a202f4b83ed"
+  ]
  },
  {
   "id": "rokia-c-1528",
