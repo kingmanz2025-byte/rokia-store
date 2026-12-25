@@ -9,6 +9,7 @@
 
   var state = {
     products: [], category: "الكل", search: "", sort: "default",
+    sizeFilter: "", colorFilter: "", priceFilter: "",
     cart: loadJSON("clothing_cart", []),
     favorites: loadJSON("clothing_favorites", []),
     recent: loadJSON("clothing_recent", []),
@@ -28,6 +29,7 @@
     });
   }
   function money(n) { return Number(n) > 0 ? Number(n).toLocaleString("ar-EG") + " " + (CFG.currency || "ج.م") : "السعر عند التأكيد بالتليفون"; }
+  function moneyOrFree(n) { return Number(n) > 0 ? money(n) : "مجاني"; }
   function isAvailable(p) { return p.available !== false && Number(p.stock == null ? 1 : p.stock) > 0; }
   function discountPct(p) {
     return p.oldPrice && Number(p.oldPrice) > Number(p.price)
@@ -115,6 +117,9 @@
     document.title = name;
     $("heroTitle").textContent = name;
     if (CFG.storeTagline) $("heroTagline").textContent = CFG.storeTagline;
+    var ann = String(CFG.announcement || "").trim();
+    $("topbar").classList.toggle("hidden", !ann);
+    if (ann) $("announcementText").textContent = ann;
   }
 
   function loadProducts() {
@@ -129,7 +134,7 @@
     // غير كده بنقرا products.json. لو الاتنين فشلوا بنعرض رسالة واضحة.
     var sheetUrl = CFG.appsScriptUrl ? CFG.appsScriptUrl + "?action=products" : null;
     var tryJson = function () {
-      return fetch("products.json?v=19", { cache: "no-store" }).then(function (r) {
+      return fetch("products.json?v=20", { cache: "no-store" }).then(function (r) {
         if (!r.ok) throw new Error("products.json");
         return r.json();
       });
@@ -144,7 +149,7 @@
       // الصور الحقيقية محفوظة في ملفين منفصلين عشان حجم products.json
       var needImages = state.products.some(function (p) { return String(p.image || "").indexOf("img:") === 0; });
       if (!needImages) { renderAll(); return; }
-      Promise.all(["images1.json?v=19", "images2.json?v=19"].map(function (u) {
+      Promise.all(["images1.json?v=20", "images2.json?v=20"].map(function (u) {
         return fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
       })).then(function (parts) {
         var map = Object.assign({}, parts[0], parts[1]);
@@ -180,18 +185,66 @@
     });
   }
 
+  function renderFilters() {
+    var sizes = [], colors = [];
+    state.products.forEach(function (p) {
+      (p.sizes || []).forEach(function (s) { if (sizes.indexOf(String(s)) === -1) sizes.push(String(s)); });
+      (p.colors || []).forEach(function (c) { if (colors.indexOf(String(c)) === -1) colors.push(String(c)); });
+    });
+    sizes.sort(function (a, b) {
+      var na = parseFloat(a), nb = parseFloat(b);
+      if (!isNaN(na) && !isNaN(nb)) return na - nb;
+      return a.localeCompare(b, "ar");
+    });
+    colors.sort(function (a, b) { return a.localeCompare(b, "ar"); });
+    var fill = function (id, values, allLabel, current) {
+      var sel = $(id);
+      sel.innerHTML = '<option value="">' + allLabel + "</option>" + values.map(function (v) {
+        return '<option value="' + esc(v) + '">' + esc(v) + "</option>";
+      }).join("");
+      sel.value = values.indexOf(current) !== -1 ? current : "";
+      return sel.value;
+    };
+    state.sizeFilter = fill("sizeFilter", sizes, "كل المقاسات", state.sizeFilter);
+    state.colorFilter = fill("colorFilter", colors, "كل الألوان", state.colorFilter);
+    $("priceFilter").value = state.priceFilter;
+  }
+  function priceInRange(p) {
+    if (!state.priceFilter) return true;
+    var price = Number(p.price) || 0;
+    if (price <= 0) return false; // السعر لسه هيتأكد بالتليفون، فمش داخل أي نطاق
+    if (state.priceFilter === "le500") return price <= 500;
+    if (state.priceFilter === "500-800") return price > 500 && price <= 800;
+    if (state.priceFilter === "gt800") return price > 800;
+    return true;
+  }
   function visibleProducts() {
     var list = state.products.filter(function (p) {
       var inCat = state.category === "الكل" || p.category === state.category ||
         (state.category === "__fav" && isFav(p.id));
       var q = state.search.trim();
       var inSearch = !q || (p.name + " " + (p.category || "") + " " + (p.description || "")).indexOf(q) !== -1;
-      return inCat && inSearch;
+      var inSize = !state.sizeFilter ||
+        (p.sizes || []).map(String).indexOf(state.sizeFilter) !== -1;
+      var inColor = !state.colorFilter ||
+        (p.colors || []).map(String).indexOf(state.colorFilter) !== -1;
+      return inCat && inSearch && inSize && inColor && priceInRange(p);
     });
     if (state.sort === "price-asc") list.sort(function (a, b) { return a.price - b.price; });
-    if (state.sort === "price-desc") list.sort(function (a, b) { return b.price - a.price; });
-    if (state.sort === "discount") list.sort(function (a, b) { return discountPct(b) - discountPct(a); });
+    else if (state.sort === "price-desc") list.sort(function (a, b) { return b.price - a.price; });
+    else if (state.sort === "discount") list.sort(function (a, b) { return discountPct(b) - discountPct(a); });
+    else list.sort(function (a, b) { return (b.featured ? 1 : 0) - (a.featured ? 1 : 0); });
     return list;
+  }
+  function filtersActive() {
+    return state.category !== "الكل" || !!state.search.trim() || !!state.sizeFilter ||
+      !!state.colorFilter || !!state.priceFilter || state.sort !== "default";
+  }
+  function clearFilters() {
+    state.category = "الكل"; state.search = ""; state.sort = "default";
+    state.sizeFilter = ""; state.colorFilter = ""; state.priceFilter = "";
+    $("searchInput").value = ""; $("sortSelect").value = "default";
+    renderAll();
   }
 
   function cardHTML(p) {
@@ -199,7 +252,8 @@
     return '<article class="card">' +
       '<div class="thumb" data-open="' + esc(p.id) + '">' +
         '<img src="' + esc(p.image || "assets/placeholder.svg") + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.src=\'assets/placeholder.svg\'">' +
-        (pct ? '<span class="discount">خصم ' + pct + "٪</span>" : "") +
+        (p.featured ? '<span class="featured-badge">مميز</span>' : "") +
+        (pct ? '<span class="discount' + (p.featured ? " discount-below" : "") + '">خصم ' + pct + "٪</span>" : "") +
         (productImages(p).length > 1 ? '<span class="photo-count">' + productImages(p).length + ' صور</span>' : "") +
         (avail ? "" : '<span class="soldout">خلص من المخزون</span>') +
         favBtnHTML(p) +
@@ -218,11 +272,14 @@
 
   function renderGrid() {
     var list = visibleProducts();
+    $("resultsCount").textContent = list.length
+      ? "عرض " + list.length + " منتج" : "لا توجد نتائج";
+    $("clearFiltersBtn").classList.toggle("hidden", !filtersActive());
     $("productGrid").innerHTML = list.length
       ? list.map(cardHTML).join("")
       : (state.category === "__fav" && !state.search.trim()
           ? '<div class="empty">لسه مفيش منتجات في المفضلة.<br>دوسي على القلب اللي على أي منتج يعجبك وهيتحفظ هنا.</div>'
-          : '<div class="empty">لا توجد منتجات مطابقة لبحثك حاليًا.<br>جرّبي كلمة أخرى أو تصفحي قسمًا مختلفًا.</div>');
+          : '<div class="empty">لا توجد منتجات مطابقة لاختياراتك حاليًا.<br>جرّبي تعديل الفلاتر أو دوسي «مسح الفلاتر».</div>');
     bindCards($("productGrid"));
   }
   function renderCatCounts() {
@@ -240,9 +297,25 @@
       if (pid) openProduct(pid);
     } catch (e) {}
   }
+  function renderNew() {
+    var box = $("newSection"), row = $("newRow");
+    if (!box || !row) return;
+    var items = state.products.slice(-8).reverse();
+    box.classList.toggle("hidden", !items.length);
+    row.innerHTML = items.map(function (p) {
+      return '<article class="recent-card">' + favBtnHTML(p, "fav-sm") +
+        (p.featured ? '<span class="featured-badge featured-sm">مميز</span>' : "") +
+        '<div class="recent-thumb" data-open="' + esc(p.id) + '">' +
+        '<img src="' + esc(p.image || "assets/placeholder.svg") + '" alt="' + esc(p.name) +
+        '" loading="lazy" onerror="this.src=\'assets/placeholder.svg\'"></div>' +
+        '<h3 data-open="' + esc(p.id) + '">' + esc(p.name) + "</h3>" +
+        '<span class="recent-price">' + money(p.price) + "</span></article>";
+    }).join("");
+    bindCards(row);
+  }
   function renderAll() {
-    startHeroShowcase(); renderChips(); renderGrid(); renderCart(); renderCatCounts();
-    renderRecent(); maybeOpenDeepLink();
+    startHeroShowcase(); renderChips(); renderFilters(); renderGrid(); renderCart();
+    renderCatCounts(); renderNew(); renderRecent(); maybeOpenDeepLink();
   }
   function productLink(id) {
     var base = location.origin && location.origin !== "null"
@@ -465,9 +538,19 @@
         : Number(coupon.value || 0);
       discount = Math.max(0, Math.min(discount, subtotal));
     }
+    /* الشحن المجاني: مخفي تمامًا لو الحد صفر في config، وبيتحسب على
+       المجموع بعد خصم الكوبون. */
+    var threshold = Number(CFG.freeShippingThreshold || 0);
+    var net = subtotal - discount;
+    var freeShipping = threshold > 0 && state.cart.length > 0 && net >= threshold;
+    if (freeShipping) shipping = 0;
+    var giftSelected = state.cart.length > 0 && $("giftWrap") && $("giftWrap").checked;
+    var giftFee = giftSelected ? Number(CFG.giftWrapFee || 0) : 0;
     return { subtotal: subtotal, shipping: shipping, discount: discount,
              coupon: discount > 0 ? coupon : null,
-             total: subtotal - discount + shipping };
+             freeShipping: freeShipping, freeShipThreshold: threshold, net: net,
+             giftSelected: !!giftSelected, giftFee: giftFee,
+             total: subtotal - discount + shipping + giftFee };
   }
   function renderCoupon(t) {
     var box = $("couponBox");
@@ -521,10 +604,25 @@
     });
     var t = cartTotals();
     renderCoupon(t);
+    var fsBox = $("freeShipBox");
+    if (t.freeShipThreshold > 0 && state.cart.length) {
+      fsBox.classList.remove("hidden");
+      var remaining = Math.max(0, t.freeShipThreshold - t.net);
+      $("freeShipText").textContent = t.freeShipping
+        ? "مبروك، الشحن مجاني على طلبك"
+        : "فاضلك " + money(remaining) + " على الشحن المجاني";
+      $("freeShipFill").style.width =
+        Math.min(100, Math.round(t.net / t.freeShipThreshold * 100)) + "%";
+    } else fsBox.classList.add("hidden");
+    $("giftFeeText").textContent = Number(CFG.giftWrapFee || 0) > 0
+      ? " (+" + money(CFG.giftWrapFee) + ")" : "";
+    $("giftCardField").classList.toggle("hidden", !$("giftWrap").checked);
+    $("giftLine").classList.toggle("hidden", !t.giftSelected);
+    $("giftVal").textContent = moneyOrFree(t.giftFee);
     $("discountLine").classList.toggle("hidden", !(t.discount > 0));
     $("discountVal").textContent = "− " + money(t.discount);
     $("subtotalVal").textContent = money(t.subtotal);
-    $("shippingVal").textContent = state.cart.length ? money(t.shipping) : "—";
+    $("shippingVal").textContent = state.cart.length ? moneyOrFree(t.shipping) : "—";
     $("totalVal").textContent = money(t.total);
     $("whatsappOrderBtn").classList.toggle("hidden", !CFG.whatsappNumber);
   }
@@ -566,6 +664,10 @@
                  qty: i.qty, price: i.price, lineTotal: i.price * i.qty };
       }),
       subtotal: t.subtotal, shipping: t.shipping, total: t.total,
+      freeShipping: !!t.freeShipping,
+      giftWrap: t.giftSelected
+        ? { selected: true, fee: t.giftFee, cardText: $("giftCardText").value.trim() }
+        : { selected: false, fee: 0, cardText: "" },
       discount: t.discount,
       coupon: t.coupon ? { code: t.coupon.code, type: t.coupon.type,
                            value: Number(t.coupon.value || 0), discount: t.discount } : null,
@@ -588,7 +690,11 @@
     lines.push("المجموع: " + money(order.subtotal));
     if (order.discount > 0)
       lines.push("خصم الكوبون " + (order.coupon ? order.coupon.code : "") + ": − " + money(order.discount));
-    lines.push("الشحن: " + money(order.shipping));
+    if (order.giftWrap && order.giftWrap.selected) {
+      lines.push("تغليف هدية + كارت إهداء: " + moneyOrFree(order.giftWrap.fee));
+      if (order.giftWrap.cardText) lines.push("نص الكارت: " + order.giftWrap.cardText);
+    }
+    lines.push("الشحن: " + moneyOrFree(order.shipping));
     lines.push("الإجمالي عند الاستلام: " + money(order.total));
     return lines.join("\n");
   }
@@ -606,6 +712,7 @@
     if (order) saveOrderRecord(order, orderNumber);
     state.cart = []; saveJSON("clothing_cart", state.cart);
     state.couponCode = ""; saveJSON("clothing_coupon", ""); $("couponInput").value = "";
+    $("giftWrap").checked = false; $("giftCardText").value = "";
     renderCart();
     if (isTest) {
       showSuccess("ده طلب تجريبي — اتسجل على جهازك بس",
@@ -829,6 +936,20 @@
     });
     $("searchInput").addEventListener("input", function (e) { state.search = e.target.value; renderGrid(); });
     $("sortSelect").addEventListener("change", function (e) { state.sort = e.target.value; renderGrid(); });
+    $("sizeFilter").addEventListener("change", function (e) { state.sizeFilter = e.target.value; renderGrid(); });
+    $("colorFilter").addEventListener("change", function (e) { state.colorFilter = e.target.value; renderGrid(); });
+    $("priceFilter").addEventListener("change", function (e) { state.priceFilter = e.target.value; renderGrid(); });
+    $("clearFiltersBtn").addEventListener("click", clearFilters);
+    $("giftWrap").addEventListener("change", renderCart);
+    $("sizeGuideBtn").addEventListener("click", function () {
+      $("sizeModal").classList.remove("hidden");
+    });
+    $("sizeModalClose").addEventListener("click", function () {
+      $("sizeModal").classList.add("hidden");
+    });
+    $("sizeModal").addEventListener("click", function (e) {
+      if (e.target === $("sizeModal")) $("sizeModal").classList.add("hidden");
+    });
     $("openCartBtn").addEventListener("click", openCart);
     Array.prototype.forEach.call(document.querySelectorAll("[data-cat-link]"), function (el) {
       el.addEventListener("click", function () {
@@ -844,7 +965,10 @@
     });
     document.addEventListener("keydown", function (e) {
       var lbOpen = !$("lightbox").classList.contains("hidden");
-      if (e.key === "Escape") { if (lbOpen) closeLightbox(); else closeSheets(); }
+      if (e.key === "Escape") {
+        if (!$("sizeModal").classList.contains("hidden")) $("sizeModal").classList.add("hidden");
+        else if (lbOpen) closeLightbox(); else closeSheets();
+      }
       else if (lbOpen && e.key === "ArrowLeft") setGallery(state.galleryIndex + 1);
       else if (lbOpen && e.key === "ArrowRight") setGallery(state.galleryIndex - 1);
     });

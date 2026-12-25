@@ -792,3 +792,89 @@ html,body{overflow-x:hidden;max-width:100%}
 .order-row .order-code{font-weight:800;color:var(--brand-deep)}
 .order-row .order-meta{color:var(--muted);font-size:.9rem}
 .order-row select{width:auto;min-width:190px;border-radius:999px;font-weight:800;color:var(--brand-deep)}
+
+/* ---------- إضافات: فلاتر / مميز / مقاسات / هدية / شحن مجاني / أسئلة ---------- */
+.filter-row{
+  display:flex;gap:9px;flex-wrap:wrap;align-items:center;
+  padding:6px 2px 4px;
+}
+@media(min-width:760px){.filter-row{justify-content:center}}
+.filter-row select{
+  width:auto;flex:1 1 140px;max-width:220px;border-radius:999px;
+  padding:10px 16px;font-weight:700;color:var(--brand-deep);background:#fff;
+}
+.clear-filters{
+  flex:0 0 auto;border:1.5px solid var(--brand);background:none;color:var(--brand);
+  border-radius:999px;padding:9px 18px;font-weight:800;
+}
+.clear-filters:hover{background:var(--brand);color:#fdf6ee}
+.results-count{color:var(--muted);font-weight:700;font-size:.9rem}
+
+.featured-badge{
+  position:absolute;top:12px;inset-inline-start:12px;z-index:3;
+  background:linear-gradient(135deg,#d9b96a,var(--accent));color:#3a2405;
+  font-weight:800;font-size:.8rem;border-radius:999px;padding:4px 14px;
+  box-shadow:0 6px 14px rgba(160,120,40,.35);
+}
+.discount-below{top:48px}
+.featured-sm{top:10px;inset-inline-start:10px;font-size:.72rem;padding:3px 11px}
+
+.opt-label-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.size-guide-btn{
+  border:0;background:none;color:var(--brand);font-weight:800;
+  text-decoration:underline;text-underline-offset:3px;padding:4px 0;font-size:.92rem;
+}
+.size-modal{
+  position:fixed;inset:0;z-index:70;display:grid;place-items:center;
+  background:rgba(46,10,24,.55);padding:18px;
+}
+.size-modal.hidden{display:none!important}
+.size-modal-card{
+  background:var(--surface);border-radius:24px;max-width:440px;width:100%;
+  max-height:86vh;overflow:auto;padding:22px 24px;box-shadow:var(--shadow);
+}
+.size-modal-card .sheet-head{padding:0 0 8px}
+.size-note{color:var(--muted);font-size:.92rem;line-height:1.7;margin:8px 0 14px}
+.size-table-wrap{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.size-table{width:100%;border-collapse:collapse;text-align:center}
+.size-table th{background:var(--brand);color:#fdf6ee;padding:10px;font-weight:800}
+.size-table td{padding:8px 10px;border-top:1px solid var(--line);font-weight:700;color:var(--brand-deep)}
+.size-table tbody tr:nth-child(even){background:var(--blush-soft)}
+
+.gift-box{
+  border:1.5px dashed rgba(198,161,91,.7);background:var(--accent-soft);
+  border-radius:16px;padding:14px 16px;margin:18px 0 0;
+}
+.gift-check{cursor:pointer}
+.gift-fee{color:var(--brand);font-weight:800}
+.gift-box .field{margin-top:12px}
+.gift-box textarea{background:#fff}
+
+.free-ship{
+  border:1px solid var(--line);background:var(--blush-soft);
+  border-radius:16px;padding:14px 16px;margin-top:18px;
+}
+.free-ship-text{margin:0 0 10px;font-weight:800;color:var(--brand-deep);text-align:center}
+.free-ship-bar{
+  height:10px;border-radius:999px;background:#fff;border:1px solid var(--line);overflow:hidden;
+}
+.free-ship-bar span{
+  display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--accent),var(--brand));
+  transition:width .35s ease;
+}
+
+.faq{padding:62px 0 70px;border-top:1px solid var(--line)}
+.faq-list{max-width:760px;margin:0 auto;display:grid;gap:12px}
+.faq-item{
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  padding:4px 20px;box-shadow:var(--shadow-soft);
+}
+.faq-item summary{
+  cursor:pointer;font-weight:800;color:var(--brand-deep);
+  padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px;
+}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";color:var(--accent);font-size:1.25rem;line-height:1}
+.faq-item[open] summary::after{content:"−"}
+.faq-item p{margin:0 0 16px;color:var(--muted);line-height:1.85}

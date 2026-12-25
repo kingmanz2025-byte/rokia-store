@@ -27,17 +27,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
 
-<div class="topbar">
+<div class="topbar" id="topbar">
   <div class="wrap topbar-in">
-    <span>الدفع عند الاستلام</span>
-    <span class="dot" aria-hidden="true"></span>
-    <span>تأكيد الطلب بالتليفون</span>
-    <span class="dot" aria-hidden="true"></span>
-    <span>توصيل لجميع المحافظات</span>
+    <span id="announcementText">الدفع عند الاستلام وتأكيد بالتليفون قبل الشحن</span>
   </div>
 </div>
 
@@ -150,6 +146,17 @@
     </div>
   </section>
 
+  <!-- وصل حديثًا -->
+  <section class="recent hidden" id="newSection" aria-label="منتجات وصلت حديثًا">
+    <div class="wrap">
+      <div class="recent-head">
+        <h2>وصل حديثًا</h2>
+        <span class="head-orn" aria-hidden="true"></span>
+      </div>
+      <div class="recent-row" id="newRow"></div>
+    </div>
+  </section>
+
   <!-- شوفتيه مؤخرًا -->
   <section class="recent hidden" id="recentSection" aria-label="منتجات شوفتيها مؤخرًا">
     <div class="wrap">
@@ -184,6 +191,22 @@
           </select>
         </div>
         <div class="chips" id="categoryChips"></div>
+        <div class="filter-row" aria-label="فلاتر إضافية">
+          <select id="sizeFilter" aria-label="فلترة بالمقاس">
+            <option value="">كل المقاسات</option>
+          </select>
+          <select id="colorFilter" aria-label="فلترة باللون">
+            <option value="">كل الألوان</option>
+          </select>
+          <select id="priceFilter" aria-label="فلترة بالسعر">
+            <option value="">كل الأسعار</option>
+            <option value="le500">حتى 500 ج.م</option>
+            <option value="500-800">من 500 إلى 800 ج.م</option>
+            <option value="gt800">أكثر من 800 ج.م</option>
+          </select>
+          <button type="button" class="clear-filters hidden" id="clearFiltersBtn">مسح الفلاتر</button>
+          <span class="results-count" id="resultsCount" aria-live="polite"></span>
+        </div>
       </div>
 
       <section class="grid" id="productGrid" aria-live="polite"></section>
@@ -226,6 +249,42 @@
         <p class="track-note">كود الطلب بيظهرلك بعد ما تأكدي الطلب. لو مش لاقية طلبك، هنأكدلك حالته بالتليفون.</p>
         <div class="track-result hidden" id="trackResult" aria-live="polite"></div>
       </form>
+    </div>
+  </section>
+  <!-- أسئلة شائعة وسياسة الاستبدال -->
+  <section class="faq" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-eyebrow">أسئلة شائعة</p>
+        <h2>كل اللي محتاجة تعرفيه</h2>
+        <span class="head-orn" aria-hidden="true"></span>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>الدفع بيكون إزاي؟</summary>
+          <p>الدفع كاش عند الاستلام — بتدفعي لما الطلب يوصلك وتستلميه، ومفيش دفع مقدم.</p>
+        </details>
+        <details class="faq-item">
+          <summary>إيه اللي بيحصل بعد ما أبعت الطلب؟</summary>
+          <p>هنكلمك على رقم الموبايل اللي سجلتيه نأكد الطلب والمقاس واللون والعنوان قبل الشحن، فخلي موبايلك قريب منك.</p>
+        </details>
+        <details class="faq-item">
+          <summary>التوصيل لأي محافظات؟ والشحن بكام؟</summary>
+          <p>بنوصل لجميع المحافظات. رسوم الشحن بتظهرلك في سلة الشراء حسب محافظتك قبل ما تأكدي الطلب، وبتتأكد معاكي في مكالمة التأكيد.</p>
+        </details>
+        <details class="faq-item">
+          <summary>المقاس مش متأكدة منه، أعمل إيه؟</summary>
+          <p>شوفي «دليل المقاسات» في صفحة أي منتج كمقارنة تقريبية بالعمر، وهنراجع المقاس معاكي في مكالمة التأكيد قبل الشحن عشان يوصلك الأنسب.</p>
+        </details>
+        <details class="faq-item">
+          <summary>سياسة الاستبدال</summary>
+          <p>يمكن طلب الاستبدال خلال 14 يوم من الاستلام بشرط إن المنتج يكون بحالته الأصلية من غير استخدام وبكل ملحقاته. التفاصيل النهائية (طريقة الاستبدال ورسوم الشحن إن وجدت) بتتأكد معاكي بالتليفون وقت طلب الاستبدال.</p>
+        </details>
+        <details class="faq-item">
+          <summary>أقدر أتابع حالة طلبي؟</summary>
+          <p>أيوه، بعد تأكيد الطلب بيظهرلك كود طلب — دخّليه مع رقم موبايلك في قسم «تتبع طلبك» فوق وهتعرفي الطلب وصل لفين.</p>
+        </details>
+      </div>
     </div>
   </section>
 </main>
@@ -294,7 +353,10 @@
   <p class="stock-note" id="detailStock"></p>
 
   <div id="sizeBlock">
-    <div class="opt-label">المقاس</div>
+    <div class="opt-label-row">
+      <div class="opt-label">المقاس</div>
+      <button type="button" class="size-guide-btn" id="sizeGuideBtn">دليل المقاسات</button>
+    </div>
     <div class="opts" id="sizeOpts"></div>
   </div>
   <div id="colorBlock">
@@ -334,6 +396,11 @@
   <div id="cartContent">
     <div id="cartItems"></div>
 
+    <div class="free-ship hidden" id="freeShipBox">
+      <p class="free-ship-text" id="freeShipText"></p>
+      <div class="free-ship-bar"><span id="freeShipFill"></span></div>
+    </div>
+
     <div class="coupon-box hidden" id="couponBox">
       <label for="couponInput">عندك كود خصم؟</label>
       <div class="coupon-row">
@@ -350,6 +417,7 @@
     <div class="totals">
       <div class="line"><span>المجموع</span><span id="subtotalVal">0</span></div>
       <div class="line discount-line hidden" id="discountLine"><span>خصم الكوبون</span><span id="discountVal">0</span></div>
+      <div class="line hidden" id="giftLine"><span>تغليف هدية + كارت إهداء</span><span id="giftVal">—</span></div>
       <div class="line"><span>الشحن</span><span id="shippingVal">—</span></div>
       <div class="grand"><span>الإجمالي عند الاستلام</span><span id="totalVal">0</span></div>
     </div>
@@ -388,6 +456,17 @@
         </div>
       </div>
 
+      <div class="gift-box">
+        <label class="check-row gift-check">
+          <input type="checkbox" id="giftWrap">
+          <span>تغليف هدية + كارت إهداء<span class="gift-fee" id="giftFeeText"></span></span>
+        </label>
+        <div class="field full hidden" id="giftCardField">
+          <label for="giftCardText">نص كارت الإهداء</label>
+          <textarea id="giftCardText" rows="2" maxlength="200" placeholder="اكتبي الإهداء اللي عاوزاه يظهر على الكارت"></textarea>
+        </div>
+      </div>
+
       <div class="cod-note">
         الدفع <b>كاش عند الاستلام</b> — هنكلمك على رقمك نأكد الطلب والمقاس قبل الشحن.
       </div>
@@ -410,6 +489,41 @@
 </section>
 
 
+<!-- دليل المقاسات -->
+<div class="size-modal hidden" id="sizeModal" role="dialog" aria-label="دليل المقاسات">
+  <div class="size-modal-card">
+    <div class="sheet-head">
+      <h2>دليل المقاسات</h2>
+      <button class="close-x" type="button" id="sizeModalClose" aria-label="اقفل">✕</button>
+    </div>
+    <p class="size-note">دي مقارنة تقريبية بين المقاس والعمر عشان تساعدك تختاري، والمقاس الفعلي بيختلف من موديل للتاني. هنأكد المقاس معاكي بالتليفون قبل الشحن.</p>
+    <div class="size-table-wrap">
+      <table class="size-table">
+        <thead><tr><th>المقاس</th><th>العمر التقريبي</th></tr></thead>
+        <tbody>
+          <tr><td>6 شهور</td><td>حتى 6 شهور</td></tr>
+          <tr><td>12 شهر</td><td>حتى سنة</td></tr>
+          <tr><td>18 شهر</td><td>حتى سنة ونصف</td></tr>
+          <tr><td>24 شهر</td><td>حتى سنتين</td></tr>
+          <tr><td>2</td><td>حوالي سنتين</td></tr>
+          <tr><td>3</td><td>حوالي 3 سنوات</td></tr>
+          <tr><td>4</td><td>حوالي 4 سنوات</td></tr>
+          <tr><td>5</td><td>حوالي 5 سنوات</td></tr>
+          <tr><td>6</td><td>حوالي 6 سنوات</td></tr>
+          <tr><td>8</td><td>حوالي 8 سنوات</td></tr>
+          <tr><td>10</td><td>حوالي 10 سنوات</td></tr>
+          <tr><td>12</td><td>حوالي 12 سنة</td></tr>
+          <tr><td>14</td><td>حوالي 14 سنة</td></tr>
+          <tr><td>16</td><td>حوالي 16 سنة</td></tr>
+          <tr><td>18</td><td>حوالي 18 سنة</td></tr>
+          <tr><td>20</td><td>حوالي 20 سنة</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="size-note">لو طفلك بين مقاسين أو جسمه أكبر من عمره، اختاري المقاس الأكبر وقوليلنا في مكالمة التأكيد.</p>
+  </div>
+</div>
+
 <!-- عرض الصورة كاملة -->
 <div class="lightbox hidden" id="lightbox" role="dialog" aria-label="عرض صورة المنتج كاملة">
   <button type="button" class="lightbox-close" id="lightboxClose" aria-label="اقفل الصورة">✕</button>
@@ -429,7 +543,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js?v=19"></script>
-<script src="app.js?v=19"></script>
+<script src="config.js?v=20"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>

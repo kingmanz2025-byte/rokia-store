@@ -53,6 +53,7 @@
       colors: splitList($("pColors").value),
       stock: $("pStock").value === "" ? null : Number($("pStock").value || 0),
       available: $("pAvailable").checked,
+      featured: $("pFeatured").checked,
       material: $("pMaterial").value.trim(),
       description: $("pDesc").value.trim()
     };
@@ -65,7 +66,8 @@
     $("previewCard").innerHTML =
       '<article class="card"><div class="thumb">' +
       '<img src="' + esc(p.image) + '" alt="" onerror="this.src=\'assets/placeholder.svg\'">' +
-      (pct ? '<span class="discount">خصم ' + pct + "٪</span>" : "") +
+      (p.featured ? '<span class="featured-badge">مميز</span>' : "") +
+      (pct ? '<span class="discount' + (p.featured ? " discount-below" : "") + '">خصم ' + pct + "٪</span>" : "") +
       (avail ? "" : '<span class="soldout">خلص من المخزون</span>') +
       '</div><div class="body"><span class="cat">' + esc(p.category || "القسم") + "</span>" +
       "<h3>" + esc(p.name || "اسم المنتج") + "</h3>" +
@@ -84,6 +86,7 @@
         '<div class="info"><h4>' + esc(p.name) + '</h4>' +
         '<div class="meta">' + esc(p.category || "") + " — " + money(p.price) +
         " — " + (p.stock == null ? "مخزون غير محدد" : "مخزون " + Number(p.stock)) +
+        (p.featured ? " — <b>⭐ مميز</b>" : "") +
         (p.wholesale ? " — <b>⚠️ سعر جملة</b>" : "") + (avail ? "" : " — <b>غير متاح</b>") + "</div></div>" +
         '<button type="button" class="mini-btn" data-edit="' + esc(p.id) + '">تعديل</button>' +
         '<button type="button" class="mini-btn danger" data-del="' + esc(p.id) + '">حذف</button>' +
@@ -115,6 +118,7 @@
     $("pColors").value = (p.colors || []).join(", ");
     $("pStock").value = p.stock != null ? p.stock : "";
     $("pAvailable").checked = p.available !== false;
+    $("pFeatured").checked = !!p.featured;
     $("pDesc").value = p.description || "";
     $("pMaterial").value = p.material || "";
     renderPreview();
@@ -122,7 +126,7 @@
   function resetForm() {
     editingId = null;
     $("productForm").reset();
-    $("pStock").value = ""; $("pAvailable").checked = true;
+    $("pStock").value = ""; $("pAvailable").checked = true; $("pFeatured").checked = false;
     $("formTitle").textContent = "إضافة منتج";
     $("saveBtn").textContent = "احفظ المنتج (معاينة محلية)";
     $("cancelEditBtn").classList.add("hidden");
@@ -261,6 +265,7 @@
     ["pName","pCategory","pPrice","pOldPrice","pImage","pSizes","pColors","pStock","pDesc","pMaterial"]
       .forEach(function (id) { $(id).addEventListener("input", renderPreview); });
     $("pAvailable").addEventListener("change", renderPreview);
+    $("pFeatured").addEventListener("change", renderPreview);
 
     $("productForm").addEventListener("submit", function (e) {
       e.preventDefault();
