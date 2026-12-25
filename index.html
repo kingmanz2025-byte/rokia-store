@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 
@@ -60,14 +60,17 @@
           <li>دفع كاش عند الاستلام</li>
         </ul>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="arch">
-          <div class="arch-inner">
-            <span class="arch-r">R</span>
-            <span class="arch-name">Rokia Store</span>
-            <span class="arch-sub">بوتيك ملابس أطفال</span>
-            <span class="arch-orn"></span>
+      <div class="hero-art">
+        <div class="arch showcase" id="heroShowcase" role="button" tabindex="0" aria-label="شوفي المنتج المعروض">
+          <img class="showcase-img" id="heroImg" alt="تشكيلة Rokia Store">
+          <div class="showcase-shade"></div>
+          <img class="showcase-logo" src="assets/logo.svg?v=2" alt="Rokia Store">
+          <div class="showcase-caption">
+            <span class="showcase-tag">تشكيلة العيد وصلت</span>
+            <b id="heroProductName">Rokia Store</b>
+            <span id="heroProductPrice">بوتيك ملابس أطفال</span>
           </div>
+          <div class="showcase-dots" id="heroDots"></div>
         </div>
         <div class="float-card fc-1"><b>تشكيلة العيد</b><span>أطقم بناتي وأولادي</span></div>
         <div class="float-card fc-2"><b>الدفع عند الاستلام</b><span>وتأكيد بالتليفون قبل الشحن</span></div>
@@ -332,6 +335,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

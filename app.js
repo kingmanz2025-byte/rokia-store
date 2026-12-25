@@ -56,7 +56,7 @@
     // غير كده بنقرا products.json. لو الاتنين فشلوا بنعرض رسالة واضحة.
     var sheetUrl = CFG.appsScriptUrl ? CFG.appsScriptUrl + "?action=products" : null;
     var tryJson = function () {
-      return fetch("products.json?v=7", { cache: "no-store" }).then(function (r) {
+      return fetch("products.json?v=8", { cache: "no-store" }).then(function (r) {
         if (!r.ok) throw new Error("products.json");
         return r.json();
       });
@@ -140,7 +140,7 @@
       el.textContent = n ? n + " منتج" : "";
     });
   }
-  function renderAll() { renderChips(); renderGrid(); renderCart(); renderCatCounts(); }
+  function renderAll() { startHeroShowcase(); renderChips(); renderGrid(); renderCart(); renderCatCounts(); }
 
   /* ---------- تفاصيل المنتج ---------- */
   function openSheet(id) {
@@ -506,3 +506,26 @@
   }
   document.addEventListener("DOMContentLoaded", init);
 })();
+
+  /* Hero showcase: rotating real product photos */
+  var heroTimer=null;
+  function startHeroShowcase(){
+    var box=document.getElementById("heroShowcase"); if(!box) return;
+    var picks=products.filter(function(p){return String(p.image||"").indexOf("data:")===0;}).slice(0,6);
+    if(!picks.length) return;
+    var img=document.getElementById("heroImg"),name=document.getElementById("heroProductName"),price=document.getElementById("heroProductPrice"),dots=document.getElementById("heroDots");
+    dots.innerHTML=picks.map(function(){return "<i></i>";}).join("");
+    var idx=0;
+    function show(i){
+      idx=(i+picks.length)%picks.length; var p=picks[idx];
+      img.classList.remove("on");
+      setTimeout(function(){ img.src=p.image; img.alt=p.name; img.classList.add("on"); },180);
+      name.textContent=p.name;
+      price.textContent=p.price?money(p.price):"السعر عند التأكيد بالتليفون";
+      Array.prototype.forEach.call(dots.children,function(d,j){d.classList.toggle("on",j===idx);});
+      box.onclick=function(){openProduct(p.id);};
+    }
+    show(0);
+    clearInterval(heroTimer);
+    heroTimer=setInterval(function(){show(idx+1);},3500);
+  }
