@@ -1218,3 +1218,54 @@ html[data-theme="dark"] .voice-btn.listening{background:#7c2745}
 .marketing-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
 .marketing-actions .primary,.marketing-actions .secondary{flex:1 1 auto}
 .marketing-actions .primary,.marketing-actions .secondary{width:auto;margin-top:0;padding:13px 18px;font-size:.98rem}
+
+/* ---------- تسوق حسب المناسبة + طقم الإخوات ---------- */
+.occasions{padding:52px 0 6px}
+.occasion-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.occasion-chips .chip{display:inline-flex;align-items:center;gap:8px}
+.siblings-sub{text-align:center;margin:-6px 0 16px}
+.sibling-reason{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+
+/* ---------- حجز وتنبيه مقاس ---------- */
+.reserve-btn{border-color:var(--brand);color:var(--brand)}
+.size-notify{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;
+  background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.size-notify label{font-weight:800;color:var(--brand);font-size:.9rem}
+.size-notify select{width:auto;padding:8px 12px;border-radius:999px}
+.size-notify-btn{border:1.5px solid var(--accent);background:var(--surface);color:var(--brand);
+  border-radius:999px;padding:8px 16px;font-weight:800}
+.size-notify-btn:hover{background:var(--accent-soft)}
+
+/* ---------- عجلة الحظ ---------- */
+.wheel-fab{position:fixed;bottom:84px;inset-inline-start:18px;z-index:45;
+  display:inline-flex;align-items:center;gap:8px;background:var(--brand);color:#fdf6ee;
+  border:1.5px solid var(--accent);font-weight:800;border-radius:999px;padding:11px 18px;
+  box-shadow:0 12px 28px rgba(82,24,48,.35)}
+.wheel-fab:hover{background:var(--brand-deep)}
+.wheel-modal{position:fixed;inset:0;z-index:80;background:rgba(38,10,20,.55);
+  display:grid;place-items:center;padding:18px}
+.wheel-card{background:var(--surface);color:var(--ink);border-radius:22px;max-width:420px;width:100%;
+  padding:22px;box-shadow:0 30px 60px rgba(58,8,24,.35);text-align:center;max-height:92dvh;overflow:auto}
+.wheel-sub{color:var(--muted);margin:4px 0 16px}
+.wheel-stage{position:relative;width:280px;height:280px;margin:0 auto}
+.wheel-pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);z-index:3;
+  width:0;height:0;border-inline:13px solid transparent;border-top:22px solid var(--brand-deep);
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.wheel-disc{position:absolute;inset:0;border-radius:50%;border:8px solid var(--brand);
+  box-shadow:0 18px 40px rgba(82,24,48,.3),inset 0 0 0 3px rgba(198,161,91,.65)}
+.wheel-label{position:absolute;top:50%;left:50%;margin:-11px 0 0 -52px;width:104px;
+  text-align:center;font-weight:800;font-size:.92rem;color:#3a0818;
+  text-shadow:0 1px 0 rgba(255,253,250,.55);pointer-events:none}
+.wheel-spin{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;
+  width:76px;height:76px;border-radius:50%;border:3px solid var(--accent);
+  background:var(--brand);color:#fdf6ee;font-weight:800;font-size:1.05rem;
+  box-shadow:0 10px 24px rgba(82,24,48,.4)}
+.wheel-spin:disabled{opacity:.65}
+.wheel-result{margin-top:18px;background:var(--accent-soft);border:1px solid var(--line);
+  border-radius:16px;padding:14px}
+.wheel-result p{margin:6px 0}
+.wheel-code{font-size:1.15rem;color:var(--brand);letter-spacing:.06em}
+.wheel-actions{display:flex;gap:10px;margin-top:10px}
+.wheel-actions .secondary,.wheel-actions .primary{margin-top:0;flex:1}
+html[data-theme="dark"] .wheel-label{color:#2a121e}
+html[data-theme="dark"] .size-notify-btn{background:#24151d}

@@ -34,7 +34,22 @@ window.STORE_CONFIG = {
   // minSubtotal: حد أدنى لمجموع الطلب (اختياري). expires: تاريخ انتهاء (اختياري).
   // عرض الفلاش بقرار محمد: خصم 15% لحد الجمعة 1 يناير 2027 آخر اليوم.
   coupons: [
-    { code: "FLASH15", type: "percent", value: 15, expires: "2027-01-01T23:59:59+02:00" }
+    { code: "FLASH15", type: "percent", value: 15, expires: "2027-01-01T23:59:59+02:00" },
+    // أكواد جوائز عجلة الحظ — بقرار محمد
+    { code: "ROKIA5", type: "percent", value: 5 },
+    { code: "ROKIA10", type: "percent", value: 10 },
+    { code: "ROKIAFREE", type: "freeship", value: 0 }
+  ],
+
+  // عجلة الحظ — مفعّلة بقرار محمد بالجوائز دي.
+  // weight: وزن الاحتمال (الأكبر بيظهر أكتر). code: كود الكوبون اللي
+  // العميلة بتاخده لو كسبت (فاضي يعني «حظ أوفر»). مرة واحدة لكل جهاز.
+  // لو القائمة اتفضّت زر العجلة بيختفي تمامًا.
+  wheelPrizes: [
+    { label: "حظ أوفر", code: "", weight: 45, color: "#e9d8c8" },
+    { label: "خصم 5٪", code: "ROKIA5", weight: 30, color: "#c6a15b" },
+    { label: "شحن مجاني", code: "ROKIAFREE", weight: 15, color: "#8a3555" },
+    { label: "خصم 10٪", code: "ROKIA10", weight: 10, color: "#6d213c" }
   ],
 
   // عرض فلاش بعدّاد تنازلي — لو endsAt أو text فاضيين الشريط بيختفي،

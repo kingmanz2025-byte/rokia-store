@@ -9,7 +9,7 @@
 
   var state = {
     products: [], category: "الكل", search: "", sort: "default",
-    sizeFilter: "", colorFilter: "", priceFilter: "",
+    sizeFilter: "", colorFilter: "", priceFilter: "", occasion: "",
     cart: loadJSON("clothing_cart", []),
     favorites: loadJSON("clothing_favorites", []),
     recent: loadJSON("clothing_recent", []),
@@ -406,7 +406,7 @@
     // غير كده بنقرا products.json. لو الاتنين فشلوا بنعرض رسالة واضحة.
     var sheetUrl = CFG.appsScriptUrl ? CFG.appsScriptUrl + "?action=products" : null;
     var tryJson = function () {
-      return fetch("products.json?v=24", { cache: "no-store" }).then(function (r) {
+      return fetch("products.json?v=25", { cache: "no-store" }).then(function (r) {
         if (!r.ok) throw new Error("products.json");
         return r.json();
       });
@@ -421,7 +421,7 @@
       // الصور الحقيقية محفوظة في ملفين منفصلين عشان حجم products.json
       var needImages = state.products.some(function (p) { return String(p.image || "").indexOf("img:") === 0; });
       if (!needImages) { renderAll(); return; }
-      Promise.all(["images1.json?v=24", "images2.json?v=24"].map(function (u) {
+      Promise.all(["images1.json?v=25", "images2.json?v=25"].map(function (u) {
         return fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
       })).then(function (parts) {
         var map = Object.assign({}, parts[0], parts[1]);
@@ -490,6 +490,82 @@
     if (state.priceFilter === "gt800") return price > 800;
     return true;
   }
+  /* ---------- تسوق حسب المناسبة وطقم الإخوات ----------
+     تصنيف تلقائي من الاسم والوصف والقسم بقواعد كلمات واضحة:
+     العيد: عيد/أعياد/مناسبات/استراس — الخروجات: خروج/خروجات/زيارات
+     البيت والنوم: بيجام/نوم/للبيت/ترنج — المدرسة: مدرس، أو قطعة عملية
+     يومية (ميلتون/هودي/سويت شيرت/جاكيت) بمقاس 6 وطالع. */
+  var OCCASIONS = [
+    { key: "eid", label: "للعيد", words: ["عيد", "أعياد", "مناسبات", "استراس"] },
+    { key: "out", label: "للخروجات", words: ["خروج", "خروجات", "زيارات"] },
+    { key: "home", label: "للبيت والنوم", words: ["بيجام", "نوم", "للبيت", "بيت شيك", "ترنج"] },
+    { key: "school", label: "للمدرسة", words: ["مدرس"] }
+  ];
+  function productText(p) {
+    return (p.name || "") + " " + (p.description || "") + " " + (p.category || "");
+  }
+  function matchesOccasion(p, key) {
+    if (!key) return true;
+    var text = productText(p);
+    if (key === "school") {
+      if (text.indexOf("مدرس") !== -1) return true;
+      var practical = ["ميلتون", "هودي", "سويت شيرت", "جاكيت"].some(function (w) {
+        return (p.name || "").indexOf(w) !== -1;
+      });
+      var maxSize = Math.max.apply(null, (p.sizes || []).map(function (s) {
+        return parseFloat(s) || 0;
+      }).concat([0]));
+      return practical && maxSize >= 6;
+    }
+    var occ = OCCASIONS.filter(function (o) { return o.key === key; })[0];
+    return !!occ && occ.words.some(function (w) { return text.indexOf(w) !== -1; });
+  }
+  function renderOccasions() {
+    var box = $("occasionChips"); if (!box) return;
+    box.innerHTML = OCCASIONS.map(function (o) {
+      var n = state.products.filter(function (p) { return matchesOccasion(p, o.key); }).length;
+      return '<button type="button" class="chip' + (state.occasion === o.key ? " active" : "") +
+        '" data-occasion="' + o.key + '">' + o.label +
+        '<span class="chip-count">' + n + "</span></button>";
+    }).join("");
+    Array.prototype.forEach.call(box.children, function (btn) {
+      btn.addEventListener("click", function () {
+        state.occasion = state.occasion === btn.dataset.occasion ? "" : btn.dataset.occasion;
+        renderOccasions(); renderGrid();
+        var target = $("products");
+        if (target && state.occasion) target.scrollIntoView({ behavior: "smooth" });
+      });
+    });
+  }
+  function isSibling(p) {
+    if (productText(p).indexOf("كابلز") !== -1) return true;
+    return (p.colors || []).length >= 2 && (p.sizes || []).length >= 4;
+  }
+  function renderSiblings() {
+    var box = $("siblingsSection"), row = $("siblingsRow");
+    if (!box || !row) return;
+    var items = state.products.filter(isSibling).sort(function (x, y) {
+      var cx = productText(x).indexOf("كابلز") !== -1 ? 0 : 1;
+      var cy = productText(y).indexOf("كابلز") !== -1 ? 0 : 1;
+      return cx - cy;
+    }).slice(0, 12);
+    box.classList.toggle("hidden", !items.length);
+    row.innerHTML = items.map(function (p) {
+      var reason = productText(p).indexOf("كابلز") !== -1
+        ? "كابلز بناتي وأولادي"
+        : (p.colors || []).length + " ألوان · مقاسات " + (p.sizes || []).join(" · ");
+      return '<article class="recent-card">' + favBtnHTML(p, "fav-sm") +
+        '<div class="recent-thumb" data-open="' + esc(p.id) + '">' +
+        '<img src="' + esc(p.image || "assets/placeholder.svg") + '" alt="' + esc(p.name) +
+        '" loading="lazy" onerror="this.src=\'assets/placeholder.svg\'">' +
+        (isAvailable(p) ? "" : '<span class="soldout soldout-sm">نفد مؤقتًا</span>') + "</div>" +
+        '<h3 data-open="' + esc(p.id) + '">' + esc(p.name) + "</h3>" +
+        '<span class="sibling-reason">' + esc(reason) + "</span>" +
+        '<span class="recent-price">' + money(p.price) + "</span></article>";
+    }).join("");
+    bindCards(row);
+  }
+
   function visibleProducts() {
     var list = state.products.filter(function (p) {
       var inCat = state.category === "الكل" || p.category === state.category ||
@@ -500,7 +576,7 @@
         (p.sizes || []).map(String).indexOf(state.sizeFilter) !== -1;
       var inColor = !state.colorFilter ||
         (p.colors || []).map(String).indexOf(state.colorFilter) !== -1;
-      return inCat && inSearch && inSize && inColor && priceInRange(p);
+      return inCat && inSearch && inSize && inColor && priceInRange(p) && matchesOccasion(p, state.occasion);
     });
     if (state.sort === "price-asc") list.sort(function (a, b) { return a.price - b.price; });
     else if (state.sort === "price-desc") list.sort(function (a, b) { return b.price - a.price; });
@@ -510,13 +586,14 @@
   }
   function filtersActive() {
     return state.category !== "الكل" || !!state.search.trim() || !!state.sizeFilter ||
-      !!state.colorFilter || !!state.priceFilter || state.sort !== "default";
+      !!state.colorFilter || !!state.priceFilter || !!state.occasion || state.sort !== "default";
   }
   function clearFilters() {
     state.category = "الكل"; state.search = ""; state.sort = "default";
-    state.sizeFilter = ""; state.colorFilter = ""; state.priceFilter = "";
+    state.sizeFilter = ""; state.colorFilter = ""; state.priceFilter = ""; state.occasion = "";
     $("searchInput").value = ""; $("sortSelect").value = "default";
     hideSearchSuggestions();
+    renderOccasions();
     renderAll();
   }
 
@@ -589,7 +666,7 @@
   }
   function renderAll() {
     startHeroShowcase(); renderChips(); renderFilters(); renderGrid(); renderCart();
-    renderCatCounts(); renderNew(); renderRecent(); renderLookbook(); renderCompareBar(); maybeOpenDeepLink(); maybeRestoreSharedCart();
+    renderCatCounts(); renderNew(); renderRecent(); renderLookbook(); renderCompareBar(); renderOccasions(); renderSiblings(); maybeOpenDeepLink(); maybeRestoreSharedCart();
   }
   function productLink(id) {
     var base = location.origin && location.origin !== "null"
@@ -724,6 +801,8 @@
     $("addToCartBtn").textContent = !avail ? "نفد مؤقتًا" : (Number(p.price) > 0 ? "أضيفي إلى السلة — " + money(p.price) : "اطلبي الآن — السعر عند التأكيد بالتليفون");
     $("notifyBtn").classList.toggle("hidden", avail);
     $("detailWhatsappBtn").classList.toggle("hidden", !avail || !whatsappNumber());
+    $("reserveBtn").classList.toggle("hidden", !avail || !whatsappNumber());
+    renderSizeNotify(p);
     openSheet("productSheet");
   }
 
@@ -785,6 +864,142 @@
     } else {
       toast("المنتج نفد مؤقتًا — تابعي المتجر، وهنعلن أول ما يرجع تاني");
     }
+  }
+
+  /* حجز 24 ساعة وتنبيه توفر مقاس — برسالة واتساب جاهزة */
+  function reserveCurrent() {
+    var p = state.current, num = whatsappNumber();
+    if (!p || !num) return;
+    var lines = ["أهلًا Rokia Store، عاوزة أحجز المنتج ده 24 ساعة:",
+      "المنتج: " + p.name];
+    if (p.code) lines.push("الكود: " + p.code);
+    if (state.selSize) lines.push("المقاس: " + state.selSize);
+    if (state.selColor) lines.push("اللون: " + state.selColor);
+    lines.push("السعر: " + money(p.price));
+    lines.push("رابط المنتج: " + productLink(p.id));
+    window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+  }
+  var STANDARD_SIZES = ["1", "2", "3", "4", "5", "6", "8", "10", "12", "14", "16", "18", "20"];
+  function renderSizeNotify(p) {
+    var row = $("sizeNotifyRow"), sel = $("sizeNotifySelect");
+    if (!row || !sel) return;
+    var have = (p.sizes || []).map(String);
+    var missing = have.length
+      ? STANDARD_SIZES.filter(function (s) { return have.indexOf(s) === -1; }) : [];
+    row.classList.toggle("hidden", !missing.length || !whatsappNumber());
+    sel.innerHTML = missing.map(function (s) {
+      return '<option value="' + s + '">مقاس ' + s + "</option>";
+    }).join("");
+  }
+  function notifySizeAvailable() {
+    var p = state.current, num = whatsappNumber();
+    if (!p || !num) return;
+    var size = $("sizeNotifySelect").value;
+    var lines = ["أهلًا Rokia Store، عاوزة تنبيه لو المقاس ده اتوفر:",
+      "المنتج: " + p.name];
+    if (p.code) lines.push("الكود: " + p.code);
+    lines.push("المقاس المطلوب: " + size);
+    if (state.selColor) lines.push("اللون: " + state.selColor);
+    lines.push("رابط المنتج: " + productLink(p.id));
+    window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+  }
+
+  /* ---------- عجلة الحظ ----------
+     الجوائز والأوزان في config.js (wheelPrizes) بقرار محمد.
+     الفوز بيدي كود كوبون شغال في السلة، مرة واحدة لكل جهاز. */
+  function wheelPrizes() {
+    return (Array.isArray(CFG.wheelPrizes) ? CFG.wheelPrizes : [])
+      .filter(function (x) { return x && Number(x.weight) > 0; });
+  }
+  function wheelPlayed() { return !!loadJSON("clothing_wheel", null); }
+  function buildWheel() {
+    var prizes = wheelPrizes(), disc = $("wheelDisc");
+    if (!disc || !prizes.length) return;
+    var total = prizes.reduce(function (s, x) { return s + Number(x.weight); }, 0);
+    var acc = 0, stops = [], labels = "";
+    prizes.forEach(function (x) {
+      var from = acc / total * 360;
+      acc += Number(x.weight);
+      var to = acc / total * 360;
+      stops.push((x.color || "#e9d8c8") + " " + from + "deg " + to + "deg");
+      var mid = (from + to) / 2;
+      labels += '<span class="wheel-label" style="transform:rotate(' + mid +
+        'deg) translateY(-104px) rotate(' + (-mid) + 'deg)">' + esc(x.label) + "</span>";
+    });
+    disc.style.background = "conic-gradient(from -90deg, " + stops.join(", ") + ")";
+    disc.innerHTML = labels;
+  }
+  function showWheelResult(prize) {
+    var box = $("wheelResult");
+    if (!prize || !prize.code) {
+      box.innerHTML = "<b>حظ أوفر المرة دي</b><p>تابعي المتجر، العروض بتتجدد على طول.</p>";
+    } else {
+      box.innerHTML = "<b>مبروك! كسبتي " + esc(prize.label) + "</b>" +
+        '<p>كودك: <b class="wheel-code" dir="ltr">' + esc(prize.code) + "</b></p>" +
+        '<div class="wheel-actions">' +
+        '<button type="button" class="secondary wheel-copy" id="wheelCopyBtn">انسخي الكود</button>' +
+        '<button type="button" class="primary wheel-apply" id="wheelApplyBtn">فعّليه في السلة</button></div>';
+      $("wheelCopyBtn").addEventListener("click", function () {
+        var done = function () { toast("اتنسخ الكود " + prize.code); };
+        if (navigator.clipboard && navigator.clipboard.writeText)
+          navigator.clipboard.writeText(prize.code).then(done).catch(function () { toast(prize.code); });
+        else toast(prize.code);
+      });
+      $("wheelApplyBtn").addEventListener("click", function () {
+        state.couponCode = String(prize.code).toUpperCase();
+        saveJSON("clothing_coupon", state.couponCode);
+        renderCart();
+        $("wheelModal").classList.add("hidden");
+        toast("اتفعّل الكود " + prize.code + " في السلة");
+        openCart();
+      });
+    }
+    box.classList.remove("hidden");
+  }
+  function initWheel() {
+    var fab = $("wheelFab");
+    if (!fab || !wheelPrizes().length) return;
+    fab.classList.remove("hidden");
+    buildWheel();
+    var spinning = false;
+    fab.addEventListener("click", function () {
+      $("wheelModal").classList.remove("hidden");
+      var played = loadJSON("clothing_wheel", null);
+      $("wheelSpinBtn").disabled = !!played;
+      $("wheelSpinBtn").textContent = played ? "اتلعبت" : "لفّي";
+      if (played) showWheelResult(played);
+    });
+    $("wheelClose").addEventListener("click", function () {
+      $("wheelModal").classList.add("hidden");
+    });
+    $("wheelModal").addEventListener("click", function (e) {
+      if (e.target === $("wheelModal")) $("wheelModal").classList.add("hidden");
+    });
+    $("wheelSpinBtn").addEventListener("click", function () {
+      if (spinning || wheelPlayed()) return;
+      spinning = true;
+      var prizes = wheelPrizes();
+      var total = prizes.reduce(function (s, x) { return s + Number(x.weight); }, 0);
+      var r = Math.random() * total, acc = 0, idx = 0;
+      for (var i = 0; i < prizes.length; i++) {
+        acc += Number(prizes[i].weight);
+        if (r < acc) { idx = i; break; }
+      }
+      var before = prizes.slice(0, idx).reduce(function (s, x) { return s + Number(x.weight); }, 0);
+      var segFrom = before / total * 360;
+      var segSize = Number(prizes[idx].weight) / total * 360;
+      var target = segFrom + segSize * (0.25 + Math.random() * 0.5);
+      var disc = $("wheelDisc");
+      disc.style.transition = "transform 4.2s cubic-bezier(.12,.8,.08,1)";
+      disc.style.transform = "rotate(" + (360 * 6 - target) + "deg)";
+      $("wheelSpinBtn").disabled = true;
+      setTimeout(function () {
+        spinning = false;
+        saveJSON("clothing_wheel", { label: prizes[idx].label, code: prizes[idx].code || "" });
+        $("wheelSpinBtn").textContent = "اتلعبت";
+        showWheelResult(prizes[idx]);
+      }, 4400);
+    });
   }
 
   /* ---------- بحث ذكي: اقتراحات أثناء الكتابة ---------- */
@@ -938,12 +1153,15 @@
       ? (CFG.shippingFees && gov && CFG.shippingFees[gov] != null
           ? Number(CFG.shippingFees[gov]) : Number(CFG.defaultShippingFee || 0))
       : 0;
-    var coupon = findCoupon(state.couponCode), discount = 0;
+    var coupon = findCoupon(state.couponCode), discount = 0, couponFreeShip = false;
     if (coupon && state.cart.length && !couponProblem(coupon, subtotal)) {
-      discount = coupon.type === "percent"
-        ? Math.round(subtotal * Number(coupon.value || 0) / 100)
-        : Number(coupon.value || 0);
-      discount = Math.max(0, Math.min(discount, subtotal));
+      if (coupon.type === "freeship") couponFreeShip = true;
+      else {
+        discount = coupon.type === "percent"
+          ? Math.round(subtotal * Number(coupon.value || 0) / 100)
+          : Number(coupon.value || 0);
+        discount = Math.max(0, Math.min(discount, subtotal));
+      }
     }
     /* عروض الحزم: معرفة في config.js (bundleOffers) — القائمة فاضية
        افتراضيًا فمفيش خصم ولا عرض بيظهر غير لو محمد فعّل عرض فعلًا.
@@ -962,11 +1180,11 @@
     var threshold = Number(CFG.freeShippingThreshold || 0);
     var net = subtotal - discount - bundleDiscount;
     var freeShipping = threshold > 0 && state.cart.length > 0 && net >= threshold;
-    if (freeShipping) shipping = 0;
+    if (freeShipping || couponFreeShip) shipping = 0;
     var giftSelected = state.cart.length > 0 && $("giftWrap") && $("giftWrap").checked;
     var giftFee = giftSelected ? Number(CFG.giftWrapFee || 0) : 0;
     return { subtotal: subtotal, shipping: shipping, discount: discount,
-             coupon: discount > 0 ? coupon : null,
+             coupon: (discount > 0 || couponFreeShip) ? coupon : null, couponFreeShip: couponFreeShip,
              freeShipping: freeShipping, freeShipThreshold: threshold, net: net,
              giftSelected: !!giftSelected, giftFee: giftFee,
              pieces: pieces, bundleOffer: bundleOffer, bundleDiscount: bundleDiscount,
@@ -979,7 +1197,9 @@
     var applied = $("couponApplied"), msg = $("couponMsg");
     if (t.coupon) {
       applied.classList.remove("hidden"); msg.classList.add("hidden");
-      $("couponAppliedText").textContent = "الكوبون " + t.coupon.code + " مفعّل — خصم " + money(t.discount);
+      $("couponAppliedText").textContent = t.coupon.type === "freeship"
+        ? "الكوبون " + t.coupon.code + " مفعّل — الشحن مجاني"
+        : "الكوبون " + t.coupon.code + " مفعّل — خصم " + money(t.discount);
       $("couponInput").value = t.coupon.code;
     } else {
       applied.classList.add("hidden");
@@ -1125,6 +1345,8 @@
     lines.push("المجموع: " + money(order.subtotal));
     if (order.discount > 0)
       lines.push("خصم الكوبون " + (order.coupon ? order.coupon.code : "") + ": − " + money(order.discount));
+    if (order.coupon && order.coupon.type === "freeship")
+      lines.push("كوبون " + order.coupon.code + ": الشحن مجاني");
     if (order.bundle && order.bundle.discount > 0)
       lines.push((order.bundle.label || "خصم الحزمة") + " (" + order.bundle.pieces + " قطع): − " + money(order.bundle.discount));
     if (order.giftWrap && order.giftWrap.selected) {
@@ -1645,6 +1867,9 @@
     }
     $("detailWhatsappBtn").addEventListener("click", orderWhatsappDetail);
     $("notifyBtn").addEventListener("click", notifyWhenAvailable);
+    $("reserveBtn").addEventListener("click", reserveCurrent);
+    $("sizeNotifyBtn").addEventListener("click", notifySizeAvailable);
+    initWheel();
     $("printOrderBtn").addEventListener("click", printOrderSummary);
     $("detailFavBtn").addEventListener("click", function () {
       if (state.current) toggleFav(state.current.id);
@@ -1756,7 +1981,8 @@
     document.addEventListener("keydown", function (e) {
       var lbOpen = !$("lightbox").classList.contains("hidden");
       if (e.key === "Escape") {
-        if (!$("compareModal").classList.contains("hidden")) $("compareModal").classList.add("hidden");
+        if (!$("wheelModal").classList.contains("hidden")) $("wheelModal").classList.add("hidden");
+        else if (!$("compareModal").classList.contains("hidden")) $("compareModal").classList.add("hidden");
         else if (!$("sizeModal").classList.contains("hidden")) $("sizeModal").classList.add("hidden");
         else if (lbOpen) closeLightbox(); else closeSheets();
       }
