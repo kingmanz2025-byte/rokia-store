@@ -15,6 +15,7 @@
     recent: loadJSON("clothing_recent", []),
     couponCode: loadJSON("clothing_coupon", ""),
     compare: loadJSON("clothing_compare", []),
+    currency: loadJSON("clothing_currency", "EGP"),
     current: null, selSize: "", selColor: "", qty: 1, galleryImages: [], galleryIndex: 0
   };
 
@@ -31,6 +32,14 @@
   }
   function money(n) { return Number(n) > 0 ? Number(n).toLocaleString("ar-EG") + " " + (CFG.currency || "ج.م") : "السعر عند التأكيد بالتليفون"; }
   function moneyOrFree(n) { return Number(n) > 0 ? money(n) : "مجاني"; }
+  /* عرض العملة التقريبي: الأسعار الأصلية والطلب والدفع بالجنيه دائمًا،
+     والدولار للعرض في التصفح بس لو usdRate مضبوط في config.js. */
+  function usdRate() { return Number(CFG.usdRate) > 0 ? Number(CFG.usdRate) : 0; }
+  function displayMoney(n) {
+    if (state.currency === "USD" && usdRate() && Number(n) > 0)
+      return "≈ $" + (Number(n) / usdRate()).toFixed(2);
+    return money(n);
+  }
   function isOutOfStock(p) { return p.stock != null && !(Number(p.stock) > 0); }
   function isAvailable(p) { return p.available !== false && !isOutOfStock(p); }
   function discountPct(p) {
@@ -170,8 +179,8 @@
           '<b class="compare-name">' + esc(p.name) + "</b>";
       }) +
       row("السعر", function (p) {
-        return '<span class="compare-price">' + money(p.price) + "</span>" +
-          (discountPct(p) ? '<span class="old-price"> ' + money(p.oldPrice) + "</span>" : "");
+        return '<span class="compare-price">' + displayMoney(p.price) + "</span>" +
+          (discountPct(p) ? '<span class="old-price"> ' + displayMoney(p.oldPrice) + "</span>" : "");
       }) +
       row("القسم", function (p) { return esc(p.category || "—"); }) +
       row("المقاسات", function (p) {
@@ -220,7 +229,7 @@
       return '<figure class="lookbook-item" data-open="' + esc(p.id) +
         '" role="button" tabindex="0" aria-label="شوفي ' + esc(p.name) + '">' +
         '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy">' +
-        '<figcaption><b>' + esc(p.name) + "</b><span>" + money(p.price) + "</span></figcaption></figure>";
+        '<figcaption><b>' + esc(p.name) + "</b><span>" + displayMoney(p.price) + "</span></figcaption></figure>";
     }).join("");
     bindCards(grid);
     Array.prototype.forEach.call(grid.querySelectorAll(".lookbook-item"), function (el) {
@@ -378,7 +387,7 @@
         '" loading="lazy" onerror="this.src=\'assets/placeholder.svg\'">' +
         (isAvailable(p) ? "" : '<span class="soldout soldout-sm">نفد مؤقتًا</span>') + "</div>" +
         '<h3 data-open="' + esc(p.id) + '">' + esc(p.name) + "</h3>" +
-        '<span class="recent-price">' + money(p.price) + "</span></article>";
+        '<span class="recent-price">' + displayMoney(p.price) + "</span></article>";
     }).join("");
     bindCards(row);
   }
@@ -561,7 +570,7 @@
         (isAvailable(p) ? "" : '<span class="soldout soldout-sm">نفد مؤقتًا</span>') + "</div>" +
         '<h3 data-open="' + esc(p.id) + '">' + esc(p.name) + "</h3>" +
         '<span class="sibling-reason">' + esc(reason) + "</span>" +
-        '<span class="recent-price">' + money(p.price) + "</span></article>";
+        '<span class="recent-price">' + displayMoney(p.price) + "</span></article>";
     }).join("");
     bindCards(row);
   }
@@ -613,8 +622,8 @@
         '<h3 data-open="' + esc(p.id) + '">' + esc(p.name) + "</h3>" +
         (p.sizes && p.sizes.length
           ? '<div class="sizes">المقاسات: <b>' + esc(p.sizes.join(" · ")) + "</b></div>" : "") +
-        '<div class="price-row"><span class="price">' + money(p.price) + "</span>" +
-        (pct ? '<span class="old-price">' + money(p.oldPrice) + "</span>" : "") + "</div>" +
+        '<div class="price-row"><span class="price">' + displayMoney(p.price) + "</span>" +
+        (pct ? '<span class="old-price">' + displayMoney(p.oldPrice) + "</span>" : "") + "</div>" +
         '<button type="button" class="add-btn" data-open="' + esc(p.id) + '"' + (avail ? "" : " disabled") + ">" +
           (avail ? "اختيار المقاس" : "نفد مؤقتًا") + "</button>" +
       "</div></article>";
@@ -660,7 +669,7 @@
         '" loading="lazy" onerror="this.src=\'assets/placeholder.svg\'">' +
         (isAvailable(p) ? "" : '<span class="soldout soldout-sm">نفد مؤقتًا</span>') + "</div>" +
         '<h3 data-open="' + esc(p.id) + '">' + esc(p.name) + "</h3>" +
-        '<span class="recent-price">' + money(p.price) + "</span></article>";
+        '<span class="recent-price">' + displayMoney(p.price) + "</span></article>";
     }).join("");
     bindCards(row);
   }
@@ -776,9 +785,9 @@
     state.galleryImages = productImages(p); state.galleryIndex = 0;
     renderGallery();
     $("productSheet").scrollTop = 0;
-    $("detailPrice").textContent = money(p.price);
+    $("detailPrice").textContent = displayMoney(p.price);
     var old = $("detailOldPrice");
-    if (discountPct(p)) { old.textContent = money(p.oldPrice); old.classList.remove("hidden"); }
+    if (discountPct(p)) { old.textContent = displayMoney(p.oldPrice); old.classList.remove("hidden"); }
     else old.classList.add("hidden");
     $("detailDesc").textContent = p.description || "";
     var stockEl = $("detailStock"), avail = isAvailable(p);
@@ -798,12 +807,13 @@
     renderSimilar(p);
     try { history.replaceState(null, "", productLink(p.id)); } catch (e) {}
     $("addToCartBtn").disabled = !avail;
-    $("addToCartBtn").textContent = !avail ? "نفد مؤقتًا" : (Number(p.price) > 0 ? "أضيفي إلى السلة — " + money(p.price) : "اطلبي الآن — السعر عند التأكيد بالتليفون");
+    $("addToCartBtn").textContent = !avail ? "نفد مؤقتًا" : (Number(p.price) > 0 ? "أضيفي إلى السلة — " + displayMoney(p.price) : "اطلبي الآن — السعر عند التأكيد بالتليفون");
     $("notifyBtn").classList.toggle("hidden", avail);
     $("detailWhatsappBtn").classList.toggle("hidden", !avail || !whatsappNumber());
     $("reserveBtn").classList.toggle("hidden", !avail || !whatsappNumber());
     renderSizeNotify(p);
     openSheet("productSheet");
+    trackEvent("view_item", "ViewContent", p, Number(p.price) || 0);
   }
 
   function renderSimilar(p) {
@@ -1038,7 +1048,7 @@
         '<img src="' + esc(p.image || "assets/placeholder.svg") + '" alt="" loading="lazy" onerror="this.src=\'assets/placeholder.svg\'">' +
         '<span class="suggestion-main"><b>' + esc(p.name) + '</b><small>' + esc(p.category || "") +
         (isAvailable(p) ? "" : " — نفد مؤقتًا") + '</small></span>' +
-        '<span class="suggestion-price">' + money(p.price) + '</span></button>';
+        '<span class="suggestion-price">' + displayMoney(p.price) + '</span></button>';
     }).join("");
     box.classList.remove("hidden");
     input.setAttribute("aria-expanded", "true");
@@ -1120,6 +1130,7 @@
     }
     if (found) found.qty += item.qty; else state.cart.push(item);
     saveJSON("clothing_cart", state.cart);
+    trackEvent("add_to_cart", "AddToCart", p, (Number(p.price) || 0) * item.qty);
     closeSheets(); renderCart();
     toast("تمت الإضافة إلى سلة الشراء");
     setTimeout(function () { openCart(); }, 350);
@@ -1371,6 +1382,7 @@
     if (order) {
       lastOrderSummary = { code: orderNumber, order: JSON.parse(JSON.stringify(order)) };
       saveOrderRecord(order, orderNumber);
+      trackEvent("purchase", "Purchase", null, Number(order.total) || 0);
     }
     state.cart = []; saveJSON("clothing_cart", state.cart);
     state.couponCode = ""; saveJSON("clothing_coupon", ""); $("couponInput").value = "";
@@ -1726,7 +1738,7 @@
           '<img src="' + esc(p.image || "assets/placeholder.svg") + '" alt="' + esc(p.name) +
           '" loading="lazy" onerror="this.src=\'assets/placeholder.svg\'"></div>' +
           '<h3 data-open="' + esc(p.id) + '">' + esc(p.name) + "</h3>" +
-          '<span class="recent-price">' + money(p.price) + "</span></article>";
+          '<span class="recent-price">' + displayMoney(p.price) + "</span></article>";
       }).join("") + "</div>";
     bindCards(box);
   }
@@ -1744,6 +1756,192 @@
     });
     var go = $("giftGoBtn");
     if (go) go.addEventListener("click", renderGiftResults);
+  }
+
+  /* ---------- تحليلات جاهزة للربط (GA4 / Meta Pixel) ----------
+     المعرفات في config.js وفاضية افتراضيًا = مفيش أي سكربت خارجي
+     بيتحمل. لو اتملت، الأحداث: مشاهدة منتج / إضافة سلة / طلب. */
+  function initAnalytics() {
+    var ga = String(CFG.gaMeasurementId || "").trim();
+    var px = String(CFG.metaPixelId || "").trim();
+    if (ga) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      var gs = document.createElement("script");
+      gs.async = true;
+      gs.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ga);
+      document.head.appendChild(gs);
+      window.gtag("js", new Date());
+      window.gtag("config", ga);
+    }
+    if (px) {
+      if (!window.fbq) {
+        var fbq = window.fbq = function () {
+          fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments);
+        };
+        fbq.push = fbq; fbq.loaded = true; fbq.version = "2.0"; fbq.queue = [];
+        var ps = document.createElement("script");
+        ps.async = true;
+        ps.src = "https://connect.facebook.net/en_US/fbevents.js";
+        document.head.appendChild(ps);
+      }
+      window.fbq("init", px);
+      window.fbq("track", "PageView");
+    }
+  }
+  function trackEvent(gaName, pixelName, product, value) {
+    try {
+      if (window.gtag) {
+        var params = { currency: "EGP", value: Number(value) || 0 };
+        if (product) params.items = [{ item_id: String(product.id), item_name: product.name,
+          price: Number(product.price) || 0 }];
+        window.gtag("event", gaName, params);
+      }
+      if (window.fbq) {
+        var p = { currency: "EGP", value: Number(value) || 0 };
+        if (product) { p.content_ids = [String(product.id)]; p.content_name = product.name;
+          p.content_type = "product"; }
+        window.fbq("track", pixelName, p);
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- تبديل عرض العملة (جنيه / دولار تقريبي) ---------- */
+  function syncCurrencyBtn() {
+    var btn = $("currencyToggleBtn"); if (!btn) return;
+    btn.classList.toggle("hidden", !usdRate());
+    btn.textContent = state.currency === "USD" ? "ج.م" : "$";
+    btn.title = state.currency === "USD"
+      ? "ارجعي لعرض الأسعار بالجنيه"
+      : "عرض الأسعار بالدولار تقريبًا — الطلب والدفع بالجنيه";
+  }
+  function initCurrency() {
+    if (!usdRate()) state.currency = "EGP";
+    syncCurrencyBtn();
+    var btn = $("currencyToggleBtn"); if (!btn) return;
+    btn.addEventListener("click", function () {
+      state.currency = state.currency === "USD" ? "EGP" : "USD";
+      saveJSON("clothing_currency", state.currency);
+      syncCurrencyBtn(); renderAll();
+      if (state.current) openProduct(state.current.id);
+      toast(state.currency === "USD"
+        ? "الأسعار بالدولار تقريبيًا للعرض بس — الطلب والدفع بالجنيه"
+        : "الأسعار بالجنيه");
+    });
+  }
+
+  /* ---------- تذكير سلة متروكة ----------
+     سلة محفوظة من زيارة سابقة ولسه ما اتطلبتش: شريط لطيف مرة
+     واحدة في الزيارة، وزر الإخفاء بيوقفه لآخر الزيارة. */
+  function initCartReminder() {
+    var bar = $("cartReminder"); if (!bar) return;
+    var shown = false;
+    try { shown = sessionStorage.getItem("clothing_cart_reminder") === "1"; } catch (e) {}
+    var shared = false;
+    try { shared = !!new URLSearchParams(location.search).get("cart"); } catch (e) {}
+    if (!state.cart.length || shown || shared) return;
+    try { sessionStorage.setItem("clothing_cart_reminder", "1"); } catch (e) {}
+    setTimeout(function () { if (state.cart.length) bar.classList.remove("hidden"); }, 2500);
+    var hide = function () { bar.classList.add("hidden"); };
+    $("cartReminderClose").addEventListener("click", hide);
+    $("cartReminderGo").addEventListener("click", function () { hide(); openCart(); });
+  }
+
+  /* ---------- رسائل عائمة ----------
+     حقائق حقيقية من الموقع بس، بالتناوب كل ~12 ثانية، وبزر إغلاق
+     بيوقفها لآخر الزيارة. ممنوع رسائل مشتريات وهمية. */
+  var floatTimer = null;
+  function floatMessages() {
+    var msgs = [];
+    var flash = CFG.flashSale || {};
+    if (flash.text && flash.endsAt && new Date(flash.endsAt) > new Date())
+      msgs.push({ text: String(flash.text), action: function () {
+        var t = $("products"); if (t) t.scrollIntoView({ behavior: "smooth" });
+      } });
+    if (Array.isArray(CFG.wheelPrizes) && CFG.wheelPrizes.length)
+      msgs.push({ text: "جرّبي عجلة الحظ — خصم أو شحن مجاني على طلبك", action: function () {
+        var fab = $("wheelFab"); if (fab && !fab.classList.contains("hidden")) fab.click();
+      } });
+    msgs.push({ text: "الدفع كاش عند الاستلام، وهنكلمك نأكد الطلب بالتليفون قبل الشحن",
+      action: function () { var t = $("how"); if (t) t.scrollIntoView({ behavior: "smooth" }); } });
+    msgs.push({ text: "مش متأكدة من المقاس؟ شوفي دليل المقاسات بالعمر",
+      action: function () { $("sizeModal").classList.remove("hidden"); } });
+    msgs.push({ text: "وصل حديثًا — شوفي أحدث تشكيلتنا",
+      action: function () {
+        var t = $("newSection");
+        if (t && !t.classList.contains("hidden")) t.scrollIntoView({ behavior: "smooth" });
+        else { var p = $("products"); if (p) p.scrollIntoView({ behavior: "smooth" }); }
+      } });
+    return msgs;
+  }
+  function initFloatMessages() {
+    var box = $("floatMsg"), main = $("floatMsgMain");
+    if (!box || !main) return;
+    var closed = false;
+    try { closed = sessionStorage.getItem("clothing_float_closed") === "1"; } catch (e) {}
+    if (closed) return;
+    var msgs = floatMessages();
+    if (!msgs.length) return;
+    var idx = 0, current = null;
+    var show = function () {
+      current = msgs[idx % msgs.length]; idx++;
+      main.textContent = current.text;
+      box.classList.remove("hidden");
+      requestAnimationFrame(function () { box.classList.add("show"); });
+    };
+    var cycle = function () {
+      box.classList.remove("show");
+      setTimeout(show, 600);
+    };
+    setTimeout(show, 4000);
+    floatTimer = setInterval(cycle, 12000);
+    main.addEventListener("click", function () { if (current && current.action) current.action(); });
+    $("floatMsgClose").addEventListener("click", function () {
+      clearInterval(floatTimer);
+      box.classList.remove("show");
+      setTimeout(function () { box.classList.add("hidden"); }, 400);
+      try { sessionStorage.setItem("clothing_float_closed", "1"); } catch (e) {}
+    });
+  }
+
+  /* ---------- إشعارات المتصفح (على الجهاز ده بس) ----------
+     إذن اختياري وإشعار ترحيبي محلي فقط — مفيش خادم بيبعت إشعارات
+     لاحقة، والنص في الصفحة بيقول كده بصراحة. */
+  function initNotifications() {
+    var btn = $("notifyEnableBtn"), note = $("notifyNote");
+    if (!btn) return;
+    if (!("Notification" in window)) {
+      btn.disabled = true;
+      btn.textContent = "التنبيهات مش مدعومة على المتصفح ده";
+      return;
+    }
+    var sync = function () {
+      if (Notification.permission === "granted") {
+        btn.textContent = "التنبيهات مفعّلة على الجهاز ده ✓";
+        btn.disabled = true;
+      } else if (Notification.permission === "denied") {
+        btn.textContent = "التنبيهات مقفولة من إعدادات المتصفح";
+        btn.disabled = true;
+      }
+    };
+    sync();
+    btn.addEventListener("click", function () {
+      Notification.requestPermission().then(function (perm) {
+        sync();
+        if (perm === "granted") {
+          try {
+            new Notification("Rokia Store — ملابس أطفال", {
+              body: "أهلًا بيكي! دي تنبيهات على الجهاز ده بس وانتِ فاتحة المتصفح.",
+              icon: "assets/favicon.svg"
+            });
+          } catch (e) {}
+          toast("اتفعّلت التنبيهات على الجهاز ده");
+        } else if (perm === "denied") {
+          toast("التنبيهات اتقفلت — تقدري تفعّليها من إعدادات المتصفح");
+          if (note) note.textContent = "التنبيهات مقفولة حاليًا من إعدادات المتصفح على الجهاز ده.";
+        }
+      }).catch(function () {});
+    });
   }
 
   /* ---------- ربط الأحداث ---------- */
@@ -2042,6 +2240,11 @@
     $("reorderBtn").addEventListener("click", reorderLast);
     initGiftFinder();
     initMarketing();
+    initAnalytics();
+    initCurrency();
+    initCartReminder();
+    initFloatMessages();
+    initNotifications();
     loadProducts();
     renderCart();
   }
@@ -2064,7 +2267,7 @@
       img.classList.remove("on");
       setTimeout(function(){ img.src=p.image; img.alt=p.name; img.classList.add("on"); },180);
       name.textContent=p.name;
-      price.textContent=p.price?money(p.price):"السعر عند التأكيد بالتليفون";
+      price.textContent=p.price?displayMoney(p.price):"السعر عند التأكيد بالتليفون";
       Array.prototype.forEach.call(dots.children,function(d,j){d.classList.toggle("on",j===idx);});
       box.onclick=function(){openProduct(p.id);};
     }

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كتالوج منتجات Rokia Store — ملابس أطفال</title>
+<meta name="description" content="كتالوج منتجات Rokia Store لملابس الأطفال — كل المنتجات بصورها وأسعارها في صفحة واحدة جاهزة للطباعة.">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{--brand:#6d213c;--brand-deep:#4a1226;--accent:#c6a15b;--bg:#fbf6ef;--ink:#33202a;--muted:#7a6470;--line:#e8d9cf}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Almarai",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+  header.catalog-head{text-align:center;padding:34px 0 10px}
+  header.catalog-head img{width:min(300px,70vw);height:auto}
+  header.catalog-head h1{font-size:1.5rem;color:var(--brand-deep);margin:10px 0 4px}
+  header.catalog-head p{color:var(--muted);margin:0 0 6px}
+  .catalog-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 22px}
+  .catalog-actions button,.catalog-actions a{
+    font:inherit;font-weight:800;cursor:pointer;text-decoration:none;
+    border-radius:999px;padding:10px 22px;border:1px solid var(--accent);
+  }
+  .catalog-actions button{background:var(--brand);color:#fdf6ee;border-color:var(--brand)}
+  .catalog-actions a{background:#fff;color:var(--brand-deep)}
+  .catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding-bottom:36px}
+  .cat-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;break-inside:avoid}
+  .cat-card img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#f3e7dc}
+  .cat-body{padding:10px 14px 14px}
+  .cat-cat{font-size:.78rem;color:var(--accent);font-weight:800}
+  .cat-body h3{margin:3px 0 5px;font-size:1rem;line-height:1.45}
+  .cat-sizes{font-size:.85rem;color:var(--muted);margin-bottom:6px}
+  .cat-price{font-weight:800;color:var(--brand);font-size:1.05rem}
+  .cat-old{color:var(--muted);text-decoration:line-through;font-size:.88rem;margin-inline-start:7px}
+  .cat-out{display:inline-block;background:#f6e3e3;color:#8c2b2b;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:800;margin-top:6px}
+  .catalog-note{text-align:center;color:var(--muted);padding:0 0 34px}
+  .catalog-loading{text-align:center;color:var(--muted);padding:40px 0}
+  footer.catalog-foot{text-align:center;color:var(--muted);padding:18px 0 30px;border-top:1px solid var(--line)}
+  @media print{
+    body{background:#fff}
+    .catalog-actions{display:none}
+    .catalog-grid{grid-template-columns:repeat(3,1fr);gap:10px}
+    header.catalog-head{padding-top:8px}
+    @page{margin:12mm}
+  }
+</style>
+</head>
+<body>
+<header class="catalog-head">
+  <div class="wrap">
+    <img src="assets/logo.svg" alt="Rokia Store — ملابس أطفال">
+    <h1>كتالوج المنتجات</h1>
+    <p>كل تشكيلتنا في مكان واحد — الدفع كاش عند الاستلام، وهنكلمك نأكد الطلب بالتليفون قبل الشحن.</p>
+    <div class="catalog-actions">
+      <button type="button" id="printCatalogBtn">اطبعي / احفظي PDF</button>
+      <a href="./">ارجعي للمتجر واطلبي</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <p class="catalog-loading" id="catalogLoading">بنحمّل المنتجات…</p>
+  <div class="catalog-grid" id="catalogGrid"></div>
+  <p class="catalog-note">الأسعار والمقاسات زي ما هي معروضة في المتجر وقت الطباعة، وبتتأكد معاكي بالتليفون قبل الشحن. للطلب: <span dir="ltr">is.gd/rokiastore</span></p>
+</main>
+<footer class="catalog-foot">Rokia Store — ملابس أطفال</footer>
+<script>
+(function () {
+  "use strict";
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  function money(n) {
+    return Number(n) > 0
+      ? Number(n).toLocaleString("ar-EG") + " ج.م"
+      : "السعر عند التأكيد بالتليفون";
+  }
+  document.getElementById("printCatalogBtn").addEventListener("click", function () { window.print(); });
+
+  function fetchJSON(url) {
+    return fetch(url, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error(url);
+      return r.json();
+    }).catch(function () { return null; });
+  }
+  Promise.all([fetchJSON("products.json"), fetchJSON("images1.json"), fetchJSON("images2.json")])
+    .then(function (res) {
+      var products = Array.isArray(res[0]) ? res[0] : [];
+      var images = {};
+      [res[1], res[2]].forEach(function (part) {
+        if (part) Object.keys(part).forEach(function (k) { images[k] = part[k]; });
+      });
+      var grid = document.getElementById("catalogGrid");
+      document.getElementById("catalogLoading").remove();
+      if (!products.length) {
+        grid.innerHTML = '<p class="catalog-loading">مش قادرين نحمّل المنتجات دلوقتي، جرّبي تاني بعد شوية.</p>';
+        return;
+      }
+      grid.innerHTML = products.map(function (p) {
+        var img = String(p.image || "");
+        if (img.indexOf("img:") === 0) img = images[img.slice(4)] || "assets/placeholder-rokia.svg";
+        if (!img) img = "assets/placeholder-rokia.svg";
+        var out = p.available === false || (p.stock != null && !(Number(p.stock) > 0));
+        var old = p.oldPrice && Number(p.oldPrice) > Number(p.price)
+          ? '<span class="cat-old">' + money(p.oldPrice) + "</span>" : "";
+        return '<article class="cat-card">' +
+          '<img src="' + esc(img) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.src=\'assets/placeholder-rokia.svg\'">' +
+          '<div class="cat-body">' +
+            '<span class="cat-cat">' + esc(p.category || "") + (p.code ? " · كود " + esc(p.code) : "") + "</span>" +
+            "<h3>" + esc(p.name) + "</h3>" +
+            (p.sizes && p.sizes.length
+              ? '<div class="cat-sizes">المقاسات: <b>' + esc(p.sizes.join(" · ")) + "</b></div>" : "") +
+            '<div><span class="cat-price">' + money(p.price) + "</span>" + old + "</div>" +
+            (out ? '<span class="cat-out">نفد مؤقتًا</span>' : "") +
+          "</div></article>";
+      }).join("");
+    });
+})();
+</script>
+</body>
+</html>
