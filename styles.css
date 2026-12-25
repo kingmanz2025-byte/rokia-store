@@ -608,3 +608,25 @@ html,body{overflow-x:hidden;max-width:100%}
 .showcase-dots i{width:8px;height:8px;border-radius:999px;background:rgba(251,246,239,.45);transition:all .3s}
 .showcase-dots i.on{width:24px;background:#e7c87e}
 @media(max-width:640px){.showcase-logo{width:118px}.showcase-caption b{font-size:1.15rem}}
+
+/* Product gallery stage: tall 4/5, centered, no huge side gaps */
+.detail-layout{display:block}
+.detail-media{min-width:0}
+.gallery{width:min(100%,460px,calc(min(64dvh,580px)*0.8));aspect-ratio:4/5;margin-inline:auto}
+.gallery .detail-img{width:100%;height:100%;object-fit:contain}
+.gallery-thumbs{justify-content:center;width:min(100%,460px);margin-inline:auto}
+@media(min-width:900px){
+  #productSheet{width:min(980px,94vw)}
+  .detail-layout{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:30px;align-items:start}
+  .detail-media{position:sticky;top:0}
+  .gallery{width:100%}
+  .detail-info .detail-price{margin-top:2px}
+}
+@media(max-width:640px){
+  .gallery{width:min(100%,calc(min(56dvh,500px)*0.8))}
+  .gallery-thumbs{width:min(100%,calc(min(56dvh,500px)*0.8))}
+}
+
+/* Hero logo badge fully inside the arch */
+.showcase-logo{top:30px;left:50%;right:auto;transform:translateX(-50%);width:134px;max-width:62%}
+@media(max-width:640px){.showcase-logo{top:24px;width:112px}}

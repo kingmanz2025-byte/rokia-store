@@ -56,7 +56,7 @@
     // غير كده بنقرا products.json. لو الاتنين فشلوا بنعرض رسالة واضحة.
     var sheetUrl = CFG.appsScriptUrl ? CFG.appsScriptUrl + "?action=products" : null;
     var tryJson = function () {
-      return fetch("products.json?v=8", { cache: "no-store" }).then(function (r) {
+      return fetch("products.json?v=10", { cache: "no-store" }).then(function (r) {
         if (!r.ok) throw new Error("products.json");
         return r.json();
       });
@@ -505,14 +505,16 @@
     renderCart();
   }
   document.addEventListener("DOMContentLoaded", init);
-})();
 
-  /* Hero showcase: rotating real product photos */
-  var heroTimer=null;
+/* Hero showcase: rotating real product photos */
+  var heroTimer=null, heroSig="";
   function startHeroShowcase(){
     var box=document.getElementById("heroShowcase"); if(!box) return;
-    var picks=products.filter(function(p){return String(p.image||"").indexOf("data:")===0;}).slice(0,6);
+    var picks=state.products.filter(function(p){return String(p.image||"").indexOf("data:")===0;}).slice(0,6);
     if(!picks.length) return;
+    var sig=picks.map(function(p){return p.id;}).join(",");
+    if(sig===heroSig && heroTimer) return;
+    heroSig=sig;
     var img=document.getElementById("heroImg"),name=document.getElementById("heroProductName"),price=document.getElementById("heroProductPrice"),dots=document.getElementById("heroDots");
     dots.innerHTML=picks.map(function(){return "<i></i>";}).join("");
     var idx=0;
@@ -529,3 +531,4 @@
     clearInterval(heroTimer);
     heroTimer=setInterval(function(){show(idx+1);},3500);
   }
+})();
