@@ -24,7 +24,7 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function money(n) { return Number(n || 0).toLocaleString("ar-EG") + " " + (CFG.currency || "ج.م"); }
+  function money(n) { return Number(n) > 0 ? Number(n).toLocaleString("ar-EG") + " " + (CFG.currency || "ج.م") : "السعر عند التأكيد بالتليفون"; }
   function isAvailable(p) { return p.available !== false && Number(p.stock == null ? 1 : p.stock) > 0; }
   function discountPct(p) {
     return p.oldPrice && Number(p.oldPrice) > Number(p.price)
@@ -199,7 +199,7 @@
     };
     draw();
     $("addToCartBtn").disabled = !avail;
-    $("addToCartBtn").textContent = avail ? "أضيفي إلى السلة — " + money(p.price) : "غير متاح حاليًا";
+    $("addToCartBtn").textContent = !avail ? "غير متاح حاليًا" : (Number(p.price) > 0 ? "أضيفي إلى السلة — " + money(p.price) : "اطلبي الآن — السعر عند التأكيد بالتليفون");
     openSheet("productSheet");
   }
 
