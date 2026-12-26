@@ -1326,3 +1326,10 @@ html[data-theme="dark"] .currency-btn{background:#24151d;color:#e7c87e;border-co
   .cart-reminder{max-width:calc(100vw - 24px);bottom:82px;font-size:.88rem;padding-inline-start:14px}
   .float-msg{bottom:150px;inset-inline-start:12px;max-width:calc(100vw - 90px)}
 }
+
+/* الرسائل العائمة فوق أزرار الواتساب وعجلة الحظ دون تغطية */
+.float-msg{bottom:158px;inset-inline-start:18px;z-index:47;max-width:min(340px,calc(100vw - 36px));box-sizing:border-box}
+.float-msg-main{white-space:normal;overflow-wrap:break-word}
+@media(max-width:640px){
+  .float-msg{bottom:158px;inset-inline-start:12px;max-width:calc(100vw - 24px)}
+}
