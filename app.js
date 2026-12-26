@@ -915,29 +915,41 @@
   }
 
   /* ---------- عجلة الحظ ----------
-     الجوائز والأوزان في config.js (wheelPrizes) بقرار محمد.
+     القطاعات في config.js (wheelPrizes) بقرار محمد: 8 قطاعات متساوية.
+     مرجع الزوايا واحد في كل حاجة: 0 درجة عند المؤشر فوق، والزيادة
+     مع اتجاه عقارب الساعة. القطاع i بيمتد من i*45 لـ (i+1)*45 ومركزه
+     i*45+22.5. تدرّج conic-gradient الافتراضي بيبدأ من فوق ويلف مع
+     عقارب الساعة، فممنوع إضافة from -90deg وإلا الألوان تتزاح عن النصوص.
      الفوز بيدي كود كوبون شغال في السلة، مرة واحدة لكل جهاز. */
   function wheelPrizes() {
     return (Array.isArray(CFG.wheelPrizes) ? CFG.wheelPrizes : [])
-      .filter(function (x) { return x && Number(x.weight) > 0; });
+      .filter(function (x) { return x && x.label; });
   }
   function wheelPlayed() { return !!loadJSON("clothing_wheel", null); }
   function buildWheel() {
     var prizes = wheelPrizes(), disc = $("wheelDisc");
     if (!disc || !prizes.length) return;
-    var total = prizes.reduce(function (s, x) { return s + Number(x.weight); }, 0);
-    var acc = 0, stops = [], labels = "";
-    prizes.forEach(function (x) {
-      var from = acc / total * 360;
-      acc += Number(x.weight);
-      var to = acc / total * 360;
+    var seg = 360 / prizes.length, stops = [], labels = "", studs = "";
+    prizes.forEach(function (x, i) {
+      var from = i * seg, to = (i + 1) * seg, mid = from + seg / 2;
       stops.push((x.color || "#e9d8c8") + " " + from + "deg " + to + "deg");
-      var mid = (from + to) / 2;
-      labels += '<span class="wheel-label" style="transform:rotate(' + mid +
-        'deg) translateY(-104px) rotate(' + (-mid) + 'deg)">' + esc(x.label) + "</span>";
+      var rad = mid * Math.PI / 180;
+      var lx = 50 + 33 * Math.sin(rad), ly = 50 - 33 * Math.cos(rad);
+      labels += '<span class="wheel-label" style="left:' + lx.toFixed(2) +
+        '%;top:' + ly.toFixed(2) + '%;color:' + (x.textColor || "#3a0818") +
+        '">' + esc(x.label) + "</span>";
     });
-    disc.style.background = "conic-gradient(from -90deg, " + stops.join(", ") + ")";
-    disc.innerHTML = labels;
+    for (var s = 0; s < prizes.length * 2; s++) {
+      var sRad = (s * seg / 2) * Math.PI / 180;
+      studs += '<span class="wheel-stud" style="left:' +
+        (50 + 46.2 * Math.sin(sRad)).toFixed(2) + '%;top:' +
+        (50 - 46.2 * Math.cos(sRad)).toFixed(2) + '%"></span>';
+    }
+    disc.style.background =
+      "repeating-conic-gradient(from -0.7deg, rgba(255,253,250,.95) 0deg 1.4deg," +
+      " transparent 1.4deg " + seg + "deg)," +
+      "conic-gradient(" + stops.join(", ") + ")";
+    disc.innerHTML = studs + labels;
   }
   function showWheelResult(prize) {
     var box = $("wheelResult");
@@ -977,7 +989,17 @@
       var played = loadJSON("clothing_wheel", null);
       $("wheelSpinBtn").disabled = !!played;
       $("wheelSpinBtn").textContent = played ? "اتلعبت" : "لفّي";
-      if (played) showWheelResult(played);
+      if (played) {
+        /* لو النتيجة المحفوظة فيها رقم القطاع، وقّف العجلة عليه عند المؤشر */
+        var prizes = wheelPrizes(), disc = $("wheelDisc");
+        if (disc && prizes.length && Number.isInteger(played.idx) &&
+            played.idx >= 0 && played.idx < prizes.length) {
+          var seg = 360 / prizes.length;
+          disc.style.transition = "none";
+          disc.style.transform = "rotate(" + (-(played.idx * seg + seg / 2)) + "deg)";
+        }
+        showWheelResult(played);
+      }
     });
     $("wheelClose").addEventListener("click", function () {
       $("wheelModal").classList.add("hidden");
@@ -989,23 +1011,27 @@
       if (spinning || wheelPlayed()) return;
       spinning = true;
       var prizes = wheelPrizes();
-      var total = prizes.reduce(function (s, x) { return s + Number(x.weight); }, 0);
-      var r = Math.random() * total, acc = 0, idx = 0;
-      for (var i = 0; i < prizes.length; i++) {
-        acc += Number(prizes[i].weight);
-        if (r < acc) { idx = i; break; }
-      }
-      var before = prizes.slice(0, idx).reduce(function (s, x) { return s + Number(x.weight); }, 0);
-      var segFrom = before / total * 360;
-      var segSize = Number(prizes[idx].weight) / total * 360;
-      var target = segFrom + segSize * (0.25 + Math.random() * 0.5);
+      var seg = 360 / prizes.length;
+      /* اختيار قطاع فعلي بالتساوي — الاحتمال بعدد القطاعات */
+      var idx = Math.floor(Math.random() * prizes.length);
+      var center = idx * seg + seg / 2;
+      /* انحراف بسيط عن مركز القطاع (±12 درجة) عشان الوقوف يبان طبيعي
+         ويفضل المؤشر جوه القطاع المختار (نصف عرضه 22.5 درجة) */
+      var jitter = (Math.random() * 2 - 1) * 12;
+      /* نقطة أصلها عند زاوية a بتظهر بعد لف العجلة R عند a+R (مع عقارب
+         الساعة من فوق). عشان مركز القطاع يقف عند المؤشر فوق:
+         center + R ≡ jitter (mod 360) فتكون R = 2160 - center + jitter،
+         والزاوية الأصلية اللي عند المؤشر = center - jitter، وهي جوه
+         القطاع idx دايمًا لأن |jitter| أصغر من نصف عرض القطاع. */
+      var rotation = 360 * 6 - center + jitter;
       var disc = $("wheelDisc");
       disc.style.transition = "transform 4.2s cubic-bezier(.12,.8,.08,1)";
-      disc.style.transform = "rotate(" + (360 * 6 - target) + "deg)";
+      disc.style.transform = "rotate(" + rotation + "deg)";
       $("wheelSpinBtn").disabled = true;
       setTimeout(function () {
         spinning = false;
-        saveJSON("clothing_wheel", { label: prizes[idx].label, code: prizes[idx].code || "" });
+        saveJSON("clothing_wheel",
+          { idx: idx, label: prizes[idx].label, code: prizes[idx].code || "" });
         $("wheelSpinBtn").textContent = "اتلعبت";
         showWheelResult(prizes[idx]);
       }, 4400);

@@ -42,14 +42,19 @@ window.STORE_CONFIG = {
   ],
 
   // عجلة الحظ — مفعّلة بقرار محمد بالجوائز دي.
-  // weight: وزن الاحتمال (الأكبر بيظهر أكتر). code: كود الكوبون اللي
-  // العميلة بتاخده لو كسبت (فاضي يعني «حظ أوفر»). مرة واحدة لكل جهاز.
-  // لو القائمة اتفضّت زر العجلة بيختفي تمامًا.
+  // 8 قطاعات متساوية (45 درجة لكل قطاع) بالترتيب حوالين العجلة،
+  // والاحتمال بعدد القطاعات: حظ أوفر 3/8، خصم 5٪ 2/8،
+  // شحن مجاني 2/8، خصم 10٪ 1/8. code فاضي يعني «حظ أوفر».
+  // مرة واحدة لكل جهاز. لو القائمة اتفضّت زر العجلة بيختفي تمامًا.
   wheelPrizes: [
-    { label: "حظ أوفر", code: "", weight: 45, color: "#e9d8c8" },
-    { label: "خصم 5٪", code: "ROKIA5", weight: 30, color: "#c6a15b" },
-    { label: "شحن مجاني", code: "ROKIAFREE", weight: 15, color: "#8a3555" },
-    { label: "خصم 10٪", code: "ROKIA10", weight: 10, color: "#6d213c" }
+    { label: "خصم 5٪", code: "ROKIA5", color: "#c6a15b", textColor: "#3a0818" },
+    { label: "حظ أوفر", code: "", color: "#f3e3d3", textColor: "#6d213c" },
+    { label: "شحن مجاني", code: "ROKIAFREE", color: "#8a3555", textColor: "#fdf6ee" },
+    { label: "حظ أوفر", code: "", color: "#eec9d2", textColor: "#6d213c" },
+    { label: "خصم 10٪", code: "ROKIA10", color: "#5c1229", textColor: "#f3d9a4" },
+    { label: "حظ أوفر", code: "", color: "#f3e3d3", textColor: "#6d213c" },
+    { label: "خصم 5٪", code: "ROKIA5", color: "#d9b878", textColor: "#3a0818" },
+    { label: "شحن مجاني", code: "ROKIAFREE", color: "#a34a68", textColor: "#fdf6ee" }
   ],
 
   // عرض فلاش بعدّاد تنازلي — لو endsAt أو text فاضيين الشريط بيختفي،
