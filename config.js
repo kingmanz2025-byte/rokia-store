@@ -33,9 +33,12 @@ window.STORE_CONFIG = {
   // type: "percent" نسبة من المجموع، أو "fixed" مبلغ ثابت بالجنيه.
   // minSubtotal: حد أدنى لمجموع الطلب (اختياري). expires: تاريخ انتهاء (اختياري).
   // عرض الفلاش بقرار محمد: خصم 15% لحد الجمعة 1 يناير 2027 آخر اليوم.
+  // public: true يعني الكوبون العام ده بس اللي يظهر في قسم العروض.
+  // أي كوبون من غير العلم ده مخفي من قسم العروض لكنه شغال في السلة
+  // لمن معاها الكود (زي أكواد جوائز عجلة الحظ).
   coupons: [
-    { code: "FLASH15", type: "percent", value: 15, expires: "2027-01-01T23:59:59+02:00" },
-    // أكواد جوائز عجلة الحظ — بقرار محمد
+    { code: "FLASH15", type: "percent", value: 15, expires: "2027-01-01T23:59:59+02:00", public: true },
+    // أكواد جوائز عجلة الحظ — بقرار محمد، مخفية من قسم العروض
     { code: "ROKIA5", type: "percent", value: 5 },
     { code: "ROKIA10", type: "percent", value: 10 },
     { code: "ROKIAFREE", type: "freeship", value: 0 }

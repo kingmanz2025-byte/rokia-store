@@ -1155,7 +1155,9 @@
         "<p>مرة واحدة لكل جهاز، والجوائز خصم 5٪ أو 10٪ أو شحن مجاني.</p>" +
         '<div class="offer-actions"><button type="button" class="primary" id="offersWheelBtn">افتحي عجلة الحظ</button></div></article>';
     }
-    couponDefs().filter(couponIsActive).forEach(function (c) {
+    /* الكوبونات العامة بس (public: true) هي اللي تظهر هنا؛
+       أكواد جوائز العجلة مخفية لكنها شغالة في السلة لمن كسبتها. */
+    couponDefs().filter(function (c) { return c.public === true && couponIsActive(c); }).forEach(function (c) {
       if (String(c.code).toUpperCase() === "FLASH15" && flashActive()) return;
       cards += '<article class="offer-card"><span class="offer-tag">كوبون</span>' +
         "<h3>" + esc(couponDesc(c)) + ' بكود <b dir="ltr">' + esc(c.code) + "</b></h3>" +
