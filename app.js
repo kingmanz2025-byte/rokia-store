@@ -1994,9 +1994,23 @@
       var sec = Math.floor(ms / 1000);
       var d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600),
           m = Math.floor(sec % 3600 / 60), ss = sec % 60;
-      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-      $("flashCount").textContent =
-        (d > 0 ? d + " يوم و " : "") + pad(h) + ":" + pad(m) + ":" + pad(ss);
+      var unit = function (n, one, two, few, many) {
+        if (n === 1) return one;
+        if (n === 2) return two;
+        if (n >= 3 && n <= 10) return n + " " + few;
+        return n + " " + many;
+      };
+      var parts = [];
+      if (d > 0) {
+        parts.push(unit(d, "يوم واحد", "يومان", "أيام", "يوم"));
+        if (h > 0) parts.push(unit(h, "ساعة واحدة", "ساعتان", "ساعات", "ساعة"));
+        if (m > 0) parts.push(unit(m, "دقيقة واحدة", "دقيقتان", "دقائق", "دقيقة"));
+      } else {
+        if (h > 0) parts.push(unit(h, "ساعة واحدة", "ساعتان", "ساعات", "ساعة"));
+        if (m > 0) parts.push(unit(m, "دقيقة واحدة", "دقيقتان", "دقائق", "دقيقة"));
+        parts.push(unit(ss, "ثانية واحدة", "ثانيتان", "ثوانٍ", "ثانية"));
+      }
+      $("flashCount").textContent = "باقي " + parts.join(" و");
       bar.classList.remove("hidden");
     };
     $("flashText").textContent = text;
