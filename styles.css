@@ -1333,3 +1333,67 @@ html[data-theme="dark"] .currency-btn{background:#24151d;color:#e7c87e;border-co
 @media(max-width:640px){
   .float-msg{bottom:158px;inset-inline-start:12px;max-width:calc(100vw - 24px)}
 }
+
+
+/* ---------- إضافات: معاينة سريعة / عروض / منتج اليوم / موسم / هدية ---------- */
+.badge-stack{position:absolute;top:12px;inset-inline-start:12px;z-index:3;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.badge-chip{font-weight:800;font-size:.78rem;border-radius:999px;padding:4px 12px;box-shadow:0 6px 14px rgba(82,24,48,.25)}
+.badge-featured{background:linear-gradient(135deg,#d9b96a,var(--accent));color:#3a2405}
+.badge-new{background:#fdf6ee;color:var(--brand-deep);border:1px solid var(--accent)}
+.badge-discount{background:var(--brand);color:#fdf6ee}
+.quick-btn{position:absolute;bottom:12px;inset-inline-start:12px;z-index:3;border:1px solid var(--accent);background:rgba(255,253,250,.95);color:var(--brand-deep);font:inherit;font-weight:800;font-size:.82rem;border-radius:999px;padding:7px 14px;cursor:pointer;box-shadow:var(--shadow-soft)}
+.quick-btn:hover{background:var(--brand);color:#fdf6ee}
+.copy-code-btn{align-self:flex-start;border:none;background:none;padding:2px 0;font:inherit;font-size:.82rem;font-weight:700;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.copy-code-btn:hover{color:var(--brand)}
+.card-sizes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.card-size{min-width:36px;padding:5px 9px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;font-size:.85rem;cursor:pointer}
+.card-size:hover{border-color:var(--accent)}
+.card-size.on{background:var(--brand);border-color:var(--brand);color:#fdf6ee}
+.card-size:disabled{opacity:.5;cursor:not-allowed}
+.card-color-note{font-size:.76rem;color:var(--muted);margin-top:5px;line-height:1.5}
+.price-drop{margin-top:7px;background:#eef7ee;border:1px solid #bcd8bc;color:#256b2e;border-radius:12px;padding:7px 10px;font-size:.82rem;font-weight:700;line-height:1.55}
+.quick-add-btn:not(:disabled){background:var(--brand);color:#fdf6ee}
+.quick-add-btn:not(:disabled):hover{background:var(--brand-deep)}
+.season-banner{padding:20px 0 4px}
+.season-in{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(120deg,var(--brand-deep),var(--brand));color:#fdf6ee;border-radius:20px;padding:18px 22px;box-shadow:var(--shadow-soft)}
+.season-in b{font-size:1.15rem}
+.season-in span{opacity:.92;flex:1;min-width:200px;line-height:1.6}
+.season-in a{color:#3a2405;background:var(--accent);font-weight:800;text-decoration:none;border-radius:999px;padding:9px 18px}
+.daily{padding:22px 0 6px}
+.daily-card{display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:center;background:var(--surface);border:1px solid var(--accent);border-radius:24px;padding:18px;box-shadow:var(--shadow-soft)}
+.daily-img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px}
+.daily-info h3{margin:8px 0 4px;font-size:1.25rem;line-height:1.5}
+.daily-sizes{color:var(--muted);margin:4px 0}
+.daily-go,.daily-quick{width:auto;margin-top:12px;margin-inline-end:8px;padding-inline:22px}
+.offers{padding:34px 0 8px}
+.offers-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.offer-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow-soft)}
+.offer-card h3{margin:10px 0 6px;line-height:1.55}
+.offer-card p{color:var(--muted);line-height:1.65;margin:0 0 14px}
+.offer-tag{display:inline-block;background:var(--accent-soft);color:var(--brand-deep);border:1px solid var(--accent);font-weight:800;font-size:.8rem;border-radius:999px;padding:3px 12px}
+.offer-actions{display:flex;gap:8px;flex-wrap:wrap}
+.offer-actions .primary,.offer-actions .secondary{width:auto;margin-top:0;padding-inline:18px}
+.quick-modal{position:fixed;inset:0;z-index:75;display:grid;place-items:center;background:rgba(46,10,24,.55);padding:16px}
+.quick-modal.hidden{display:none}
+.quick-card{background:var(--surface);color:var(--ink);border-radius:24px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:20px;box-shadow:var(--shadow)}
+.quick-layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.quick-img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;background:var(--blush-soft)}
+.quick-info h3{margin:4px 0;line-height:1.55}
+.quick-info .primary,.quick-info .secondary{margin-top:12px}
+.ship-calc{margin-top:16px;border:1px dashed var(--accent);border-radius:16px;padding:14px}
+.ship-calc label{font-weight:800;color:var(--brand-deep)}
+.ship-calc select{width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit}
+.ship-calc-result{margin:10px 0 0;color:var(--muted);line-height:1.65;font-weight:700}
+.admin-stats .stats-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.admin-stats ol{margin:6px 0;padding-inline-start:22px;line-height:2}
+@media(max-width:640px){
+  .daily-card{grid-template-columns:120px 1fr;gap:14px;padding:14px}
+  .daily-info h3{font-size:1.02rem}
+  .quick-layout{grid-template-columns:1fr}
+  .quick-img{max-height:320px}
+  .admin-stats .stats-cols{grid-template-columns:1fr}
+  .season-in{padding:16px}
+}
+html[data-theme="dark"] .offer-card,html[data-theme="dark"] .daily-card,html[data-theme="dark"] .quick-card{background:#24151d}
+html[data-theme="dark"] .card-size{background:#24151d;color:#f3e4da}
+html[data-theme="dark"] .price-drop{background:#17301b;border-color:#2e5b34;color:#bfe6c4}

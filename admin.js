@@ -106,6 +106,7 @@
       });
     });
     renderPreview();
+    renderStats();
   }
 
   function fillForm(p) {
@@ -366,6 +367,46 @@
       if (changed) { try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {} }
     });
   }
+
+  /* إحصائيات محلية على الجهاز ده بس (مشاهدات / نقرات واتساب) */
+  function renderStats() {
+    var box = $("adminStats");
+    if (!box) return;
+    var stats = { views: {}, whatsapp: {} };
+    try { stats = JSON.parse(localStorage.getItem("clothing_stats") || "{}") || stats; } catch (e) {}
+    var nameOf = function (id) {
+      var p = products.filter(function (x) { return String(x.id) === String(id); })[0];
+      return p ? p.name : ("منتج " + id);
+    };
+    var listHTML = function (obj, emptyText) {
+      var rows = Object.keys(obj || {}).map(function (id) {
+        return { id: id, n: Number(obj[id]) || 0 };
+      }).filter(function (r) { return r.n > 0; })
+        .sort(function (a, b) { return b.n - a.n; }).slice(0, 10);
+      if (!rows.length) return '<p style="color:var(--muted)">' + emptyText + "</p>";
+      return "<ol>" + rows.map(function (r) {
+        return "<li>" + esc(nameOf(r.id)) + " — <b>" + r.n + "</b></li>";
+      }).join("") + "</ol>";
+    };
+    box.innerHTML = '<div class="stats-cols">' +
+      "<div><h3>الأكتر مشاهدة على الجهاز ده</h3>" +
+      listHTML(stats.views, "لسه مفيش مشاهدات مسجلة على الجهاز ده.") + "</div>" +
+      "<div><h3>الأكتر نقرًا على واتساب على الجهاز ده</h3>" +
+      listHTML(stats.whatsapp, "لسه مفيش نقرات واتساب مسجلة على الجهاز ده.") + "</div></div>";
+    var reset = $("resetStatsBtn");
+    if (reset && !reset.dataset.bound) {
+      reset.dataset.bound = "1";
+      reset.addEventListener("click", function () {
+        try {
+          localStorage.removeItem("clothing_stats");
+          localStorage.removeItem("clothing_views");
+        } catch (e) {}
+        renderStats();
+        toast("اتصفّرت إحصائيات الجهاز ده");
+      });
+    }
+  }
+
   function renderOrders() {
     var box = $("adminOrders"); if (!box) return;
     var orders = loadOrders();
