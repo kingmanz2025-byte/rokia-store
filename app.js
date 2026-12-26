@@ -2008,8 +2008,8 @@
       } else {
         if (h > 0) parts.push(unit(h, "ساعة واحدة", "ساعتان", "ساعات", "ساعة"));
         if (m > 0) parts.push(unit(m, "دقيقة واحدة", "دقيقتان", "دقائق", "دقيقة"));
-        parts.push(unit(ss, "ثانية واحدة", "ثانيتان", "ثوانٍ", "ثانية"));
       }
+      parts.push(unit(ss, "ثانية واحدة", "ثانيتان", "ثوانٍ", "ثانية"));
       $("flashCount").textContent = "باقي " + parts.join(" و");
       bar.classList.remove("hidden");
     };
